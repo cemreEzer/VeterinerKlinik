@@ -1,0 +1,18 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build çıktıları
+[Bb]in/
+[Oo]bj/
+
+# Kullanıcıya özel dosyalar
+*.rsuser
+*.sln.ide
+
+# Hassas yerel ayarlar
+appsettings.Development.json
