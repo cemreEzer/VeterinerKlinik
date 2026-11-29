@@ -16,5 +16,11 @@ namespace VeterinerKlinik.Models
         public string Email { get; set; } = string.Empty;
 
         public bool IsActive { get; set; } = true;
+        public int ClinicId { get; set; }
+        public Clinic? Clinic { get; set; }
+
+        public List<Appointment> Appointments { get; set; } = new();
+
+        public List<Service> Services { get; set; } = new();
     }
 }

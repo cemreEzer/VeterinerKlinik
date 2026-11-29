@@ -16,5 +16,9 @@ namespace VeterinerKlinik.Models
         public decimal Weight { get; set; }
 
         public string? PhotoPath { get; set; }
+
+        public List<VaccineRecord> VaccineRecords { get; set; } = new();
+
+        public List<Appointment> Appointments { get; set; } = new();
     }
 }

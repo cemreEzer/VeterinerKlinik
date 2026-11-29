@@ -14,5 +14,11 @@ namespace VeterinerKlinik.Models
         public decimal Price { get; set; }
 
         public bool IsActive { get; set; } = true;
+        public int ClinicId { get; set; }
+        public Clinic? Clinic { get; set; }
+
+        public List<Veterinarian> Veterinarians { get; set; } = new();
+        public List<Appointment> Appointments { get; set; } = new();
     }
 }
+
