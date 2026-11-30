@@ -1,0 +1,31 @@
+﻿@model IEnumerable<VeterinerKlinik.Models.Clinic>
+
+@{
+    ViewData["Title"] = "Klinikler";
+}
+
+<h1>Klinikler</h1>
+
+<p>
+    <a href="#" class="btn btn-primary">Yeni Klinik Ekle</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Klinik Adı</th>
+            <th>Adres</th>
+            <th>Telefon</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var clinic in Model)
+        {
+            <tr>
+                <td>@clinic.Name</td>
+                <td>@clinic.Address</td>
+                <td>@clinic.Phone</td>
+            </tr>
+        }
+    </tbody>
+</table>
