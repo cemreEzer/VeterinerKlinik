@@ -1,0 +1,23 @@
+﻿@model VeterinerKlinik.Models.Clinic
+
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<h1>Klinik Sil</h1>
+
+<h4>Bu kliniği silmek istediğinizden emin misiniz?</h4>
+
+<div class="card p-3 mb-3">
+    <p><strong>Klinik Adı:</strong> @Model.Name</p>
+    <p><strong>Adres:</strong> @Model.Address</p>
+    <p><strong>Telefon:</strong> @Model.Phone</p>
+    <p><strong>Çalışma Saatleri:</strong> @Model.WorkingHours</p>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

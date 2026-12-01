@@ -7,7 +7,7 @@
 <h1>Klinikler</h1>
 
 <p>
-    <a href="#" class="btn btn-primary">Yeni Klinik Ekle</a>
+    <a asp-action="Create" class="btn btn-primary">Yeni Klinik Ekle</a>
 </p>
 
 <table class="table table-bordered table-striped">
@@ -16,6 +16,7 @@
             <th>Klinik Adı</th>
             <th>Adres</th>
             <th>Telefon</th>
+            <th>İşlemler</th>
         </tr>
     </thead>
     <tbody>
@@ -25,6 +26,10 @@
                 <td>@clinic.Name</td>
                 <td>@clinic.Address</td>
                 <td>@clinic.Phone</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@clinic.Id" class="btn btn-warning">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@clinic.Id" class="btn btn-danger">Sil</a>
+                </td>
             </tr>
         }
     </tbody>

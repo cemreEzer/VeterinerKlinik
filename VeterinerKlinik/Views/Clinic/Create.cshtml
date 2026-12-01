@@ -1,0 +1,35 @@
+﻿@model VeterinerKlinik.Models.Clinic
+
+@{
+    ViewData["Title"] = "Yeni Klinik Ekle";
+}
+
+<h1>Yeni Klinik Ekle</h1>
+
+<form asp-action="Create" method="post">
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Klinik Adı</label>
+        <input asp-for="Name" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Address" class="form-label">Adres</label>
+        <input asp-for="Address" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label">Telefon</label>
+        <input asp-for="Phone" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="WorkingHours" class="form-label">Çalışma Saatleri</label>
+        <input asp-for="WorkingHours" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+
+    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+
+</form>
