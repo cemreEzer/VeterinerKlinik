@@ -1,0 +1,43 @@
+﻿@model IEnumerable<VeterinerKlinik.Models.Veterinarian>
+
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<h1>Veterinerler</h1>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni Veteriner Ekle</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Ad</th>
+            <th>Soyad</th>
+            <th>Uzmanlık Alanı</th>
+            <th>Telefon</th>
+            <th>E-posta</th>
+            <th>Klinik</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var veterinarian in Model)
+        {
+            <tr>
+                <td>@veterinarian.FirstName</td>
+                <td>@veterinarian.LastName</td>
+                <td>@veterinarian.Specialization</td>
+                <td>@veterinarian.Phone</td>
+                <td>@veterinarian.Email</td>
+                <td>@(veterinarian.Clinic?.Name ?? "Klinik belirtilmemiş")</td>
+                <td>@(veterinarian.IsActive ? "Aktif" : "Pasif")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@veterinarian.Id" class="btn btn-warning">Düzenle</a>
+                    <a asp-action="Delete" asp-route-id="@veterinarian.Id" class="btn btn-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
