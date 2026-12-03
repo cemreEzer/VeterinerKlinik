@@ -1,0 +1,45 @@
+﻿@model VeterinerKlinik.Models.Pet
+
+@{
+    ViewData["Title"] = "Yeni Hayvan Ekle";
+}
+
+<h1>Yeni Hayvan Ekle</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">Hayvanın Adı</label>
+                <input asp-for="Name" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Species" class="form-label">Türü</label>
+                <input asp-for="Species" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Breed" class="form-label">Irkı</label>
+                <input asp-for="Breed" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BirthDate" class="form-label">Doğum Tarihi</label>
+                <input asp-for="BirthDate" type="date" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Weight" class="form-label">Ağırlık (kg)</label>
+                <input asp-for="Weight" type="number" step="0.01" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+
+        </form>
+    </div>
+</div>

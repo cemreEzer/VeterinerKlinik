@@ -1,0 +1,37 @@
+﻿@model VeterinerKlinik.Models.Pet
+
+@{
+    ViewData["Title"] = "Hayvan Sil";
+}
+
+<h1>Hayvan Sil</h1>
+
+<h4>Bu hayvanı silmek istediğinizden emin misiniz?</h4>
+
+<hr />
+
+<div>
+    <dl class="row">
+        <dt class="col-sm-3">Hayvanın Adı</dt>
+        <dd class="col-sm-9">@Model.Name</dd>
+
+        <dt class="col-sm-3">Türü</dt>
+        <dd class="col-sm-9">@Model.Species</dd>
+
+        <dt class="col-sm-3">Irkı</dt>
+        <dd class="col-sm-9">@Model.Breed</dd>
+
+        <dt class="col-sm-3">Doğum Tarihi</dt>
+        <dd class="col-sm-9">@Model.BirthDate.ToShortDateString()</dd>
+
+        <dt class="col-sm-3">Ağırlık (kg)</dt>
+        <dd class="col-sm-9">@Model.Weight</dd>
+    </dl>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <button type="submit" class="btn btn-danger">Sil</button>
+        <a asp-action="Index" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
