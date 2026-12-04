@@ -1,0 +1,46 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model VeterinerKlinik.Models.VaccineRecord
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+}
+
+<h1>Aşı Kaydını Düzenle</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label class="form-label">Hayvan Seç</label>
+                <select asp-for="PetId" class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Pets, "Id", "Name"))">
+                    <option value="">Hayvan Seçiniz</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+                <input asp-for="VaccineName" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ApplicationDate" class="form-label">Uygulama Tarihi</label>
+                <input asp-for="ApplicationDate" type="date" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NextDoseDate" class="form-label">Sonraki Doz Tarihi</label>
+                <input asp-for="NextDoseDate" type="date" class="form-control" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+
+        </form>
+    </div>
+</div>

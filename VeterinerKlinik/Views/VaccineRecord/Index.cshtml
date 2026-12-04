@@ -1,0 +1,45 @@
+﻿@model List<VeterinerKlinik.Models.VaccineRecord>
+
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+}
+
+<h1>Aşı Kayıtları</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni Aşı Kaydı Ekle</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Hayvan ID</th>
+            <th>Aşı Adı</th>
+            <th>Uygulama Tarihi</th>
+            <th>Sonraki Doz Tarihi</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var vaccine in Model)
+        {
+            <tr>
+                <td>@vaccine.PetId</td>
+                <td>@vaccine.VaccineName</td>
+                <td>@vaccine.ApplicationDate.ToShortDateString()</td>
+                <td>
+                    @(vaccine.NextDoseDate?.ToShortDateString() ?? "Belirtilmedi")
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@vaccine.Id"
+                       class="btn btn-warning btn-sm">Düzenle</a>
+
+                    <a asp-action="Delete" asp-route-id="@vaccine.Id"
+                       class="btn btn-danger btn-sm">
+                        Sil
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
