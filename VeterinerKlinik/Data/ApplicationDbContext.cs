@@ -1,10 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
-using VeterinerKlinik.Models;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using VeterinerKlinik.Models;
+
+
 
 namespace VeterinerKlinik.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext : IdentityDbContext
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -15,6 +18,17 @@ namespace VeterinerKlinik.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Veterinarian>()
+    .HasOne(v => v.User)
+    .WithMany()
+    .HasForeignKey(v => v.UserId)
+    .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Pet>()
+                .HasOne(p => p.Owner)
+                .WithMany()
+                .HasForeignKey(p => p.OwnerId)
+                .OnDelete(DeleteBehavior.NoAction);
             modelBuilder.Entity<Appointment>()
                 .Property(a => a.Price)
                 .HasPrecision(18, 2);

@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace VeterinerKlinik.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class ClinicController : Controller
     {
         private readonly ApplicationDbContext _context;

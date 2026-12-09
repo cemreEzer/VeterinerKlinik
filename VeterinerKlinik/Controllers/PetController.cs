@@ -2,9 +2,12 @@
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace VeterinerKlinik.Controllers
 {
+    [Authorize(Roles = "Admin,Member")]
     public class PetController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -16,7 +19,11 @@ namespace VeterinerKlinik.Controllers
 
         public IActionResult Index()
         {
-            var pets = _context.Pets.ToList();
+            var pets = User.IsInRole("Admin")
+                ? _context.Pets.ToList()
+                : _context.Pets
+                    .Where(p => p.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                    .ToList();
 
             return View(pets);
         }
@@ -30,6 +37,11 @@ namespace VeterinerKlinik.Controllers
         {
             if (ModelState.IsValid)
             {
+                if (User.IsInRole("Member"))
+                {
+                    pet.OwnerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                }
+
                 _context.Pets.Add(pet);
                 _context.SaveChanges();
 
@@ -40,7 +52,11 @@ namespace VeterinerKlinik.Controllers
         }
         public IActionResult Edit(int id)
         {
-            var pet = _context.Pets.Find(id);
+            var pet = User.IsInRole("Admin")
+    ? _context.Pets.Find(id)
+    : _context.Pets.FirstOrDefault(p =>
+        p.Id == id &&
+        p.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             if (pet == null)
             {
@@ -49,6 +65,7 @@ namespace VeterinerKlinik.Controllers
 
             return View(pet);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(int id, Pet pet)
@@ -60,7 +77,11 @@ namespace VeterinerKlinik.Controllers
 
             if (ModelState.IsValid)
             {
-                var existingPet = _context.Pets.Find(id);
+                var existingPet = User.IsInRole("Admin")
+    ? _context.Pets.Find(id)
+    : _context.Pets.FirstOrDefault(p =>
+        p.Id == id &&
+        p.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier));
 
                 if (existingPet == null)
                 {
@@ -82,7 +103,11 @@ namespace VeterinerKlinik.Controllers
         }
         public IActionResult Delete(int id)
         {
-            var pet = _context.Pets.Find(id);
+            var pet = User.IsInRole("Admin")
+    ? _context.Pets.Find(id)
+    : _context.Pets.FirstOrDefault(p =>
+        p.Id == id &&
+        p.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             if (pet == null)
             {
@@ -95,7 +120,11 @@ namespace VeterinerKlinik.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed(int id)
         {
-            var pet = _context.Pets.Find(id);
+            var pet = User.IsInRole("Admin")
+    ? _context.Pets.Find(id)
+    : _context.Pets.FirstOrDefault(p =>
+        p.Id == id &&
+        p.OwnerId == User.FindFirstValue(ClaimTypes.NameIdentifier));
 
             if (pet == null)
             {

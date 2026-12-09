@@ -1,4 +1,5 @@
-﻿
+﻿using Microsoft.AspNetCore.Identity;
+
 namespace VeterinerKlinik.Models
 {
     public class Veterinarian
@@ -16,6 +17,9 @@ namespace VeterinerKlinik.Models
         public string Email { get; set; } = string.Empty;
 
         public bool IsActive { get; set; } = true;
+        public string? UserId { get; set; }
+
+        public IdentityUser? User { get; set; }
         public int ClinicId { get; set; }
         public Clinic? Clinic { get; set; }
 

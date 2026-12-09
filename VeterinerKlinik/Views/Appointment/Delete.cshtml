@@ -1,0 +1,23 @@
+﻿@model VeterinerKlinik.Models.Appointment
+
+<h2>Randevu Sil</h2>
+
+<h4>Bu randevuyu silmek istediğinize emin misiniz?</h4>
+
+<div class="card p-3 mb-3">
+    <p><strong>Hayvan:</strong> @Model.Pet?.Name</p>
+    <p><strong>Veteriner:</strong> @Model.Veterinarian?.FirstName @Model.Veterinarian?.LastName</p>
+    <p><strong>Hizmet:</strong> @Model.Service?.Name</p>
+    <p><strong>Tarih ve Saat:</strong> @Model.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</p>
+    <p><strong>Süre:</strong> @Model.DurationMinutes dakika</p>
+    <p><strong>Ücret:</strong> @Model.Price.ToString("N2") ₺</p>
+    <p><strong>Durum:</strong> @Model.Status</p>
+    <p><strong>Muayene Notu:</strong> @Model.ExaminationNote</p>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+</form>

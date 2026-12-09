@@ -1,31 +1,132 @@
-html {
-  font-size: 14px;
-}
 
-@media (min-width: 768px) {
-  html {
+html {
     font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    margin-bottom: 60px;
+    background-color: #f4f8fa;
+    color: #263746;
+    font-family: "Segoe UI", sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Genel başlıklar */
+h1, h2, h3, h4 {
+    color: #176B87;
+    font-weight: 650;
+    margin-bottom: 20px;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+/* Yönetim kartları */
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 7px 18px rgba(0, 0, 0, 0.10);
+    }
+
+.card-body {
+    padding: 22px;
+}
+
+/* Tablolar */
+.table {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    vertical-align: middle;
+}
+
+    .table thead th {
+        background-color: #176B87;
+        color: white;
+        font-weight: 600;
+        padding: 14px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 12px;
+    }
+
+    .table tbody tr:hover {
+        background-color: #edf7f8;
+    }
+
+/* Formlar */
+.form-control,
+.form-select {
+    border: 1px solid #d5e0e5;
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #208F9A;
+        box-shadow: 0 0 0 0.2rem rgba(32, 143, 154, 0.15);
+    }
+
+.form-label {
+    color: #34495e;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+/* Butonlar */
+.btn {
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-primary,
+.btn-success {
+    background-color: #176B87;
+    border-color: #176B87;
+}
+
+    .btn-primary:hover,
+    .btn-success:hover {
+        background-color: #12556d;
+        border-color: #12556d;
+    }
+
+/* Form ve içerik alanları */
+form {
+    max-width: 850px;
+}
+
+.container {
+    max-width: 1200px;
+}
+
+/* Alt bilgi */
+footer {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* Küçük ekranlar */
+@media (max-width: 767px) {
+    html {
+        font-size: 14px;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+
+    .btn {
+        padding: 7px 11px;
+    }
 }

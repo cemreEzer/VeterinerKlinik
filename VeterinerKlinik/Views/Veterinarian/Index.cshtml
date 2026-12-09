@@ -4,40 +4,90 @@
     ViewData["Title"] = "Veterinerler";
 }
 
-<h1>Veterinerler</h1>
-<p>
-    <a asp-action="Create" class="btn btn-primary">Yeni Veteriner Ekle</a>
-</p>
+<div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>🩺 Veteriner Yönetimi</h2>
+            <p class="text-muted mb-0">Veteriner bilgilerini görüntüleyin ve yönetin.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner Ekle</a>
+    </div>
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Ad</th>
-            <th>Soyad</th>
-            <th>Uzmanlık Alanı</th>
-            <th>Telefon</th>
-            <th>E-posta</th>
-            <th>Klinik</th>
-            <th>Durum</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var veterinarian in Model)
-        {
-            <tr>
-                <td>@veterinarian.FirstName</td>
-                <td>@veterinarian.LastName</td>
-                <td>@veterinarian.Specialization</td>
-                <td>@veterinarian.Phone</td>
-                <td>@veterinarian.Email</td>
-                <td>@(veterinarian.Clinic?.Name ?? "Klinik belirtilmemiş")</td>
-                <td>@(veterinarian.IsActive ? "Aktif" : "Pasif")</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@veterinarian.Id" class="btn btn-warning">Düzenle</a>
-                    <a asp-action="Delete" asp-route-id="@veterinarian.Id" class="btn btn-danger">Sil</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info">@TempData["Message"]</div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ad</th>
+                            <th>Soyad</th>
+                            <th>Uzmanlık Alanı</th>
+                            <th>Telefon</th>
+                            <th>E-posta</th>
+                            <th>Klinik</th>
+                            <th>Durum</th>
+                            <th>Hesap</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var veterinarian in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@veterinarian.FirstName</td>
+                                <td>@veterinarian.LastName</td>
+                                <td>@veterinarian.Specialization</td>
+                                <td>@veterinarian.Phone</td>
+                                <td>@veterinarian.Email</td>
+                                <td>@(veterinarian.Clinic?.Name ?? "Klinik belirtilmemiş")</td>
+                                <td>
+                                    @if (veterinarian.IsActive)
+                                    {
+                                        <span class="badge bg-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Pasif</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (veterinarian.UserId == null)
+                                    {
+                                        <a asp-action="CreateAccount"
+                                           asp-route-id="@veterinarian.Id"
+                                           class="btn btn-success btn-sm">
+                                            Hesap Oluştur
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Hesap mevcut</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@veterinarian.Id"
+                                       class="btn btn-warning btn-sm">Düzenle</a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@veterinarian.Id"
+                                       class="btn btn-danger btn-sm">Sil</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <p class="text-center text-muted mt-3">Henüz veteriner kaydı bulunmuyor.</p>
+            }
+        </div>
+    </div>
+</div>

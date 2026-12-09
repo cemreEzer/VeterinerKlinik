@@ -1,4 +1,5 @@
-﻿
+﻿using Microsoft.AspNetCore.Identity;
+
 namespace VeterinerKlinik.Models
 {
     public class Pet
@@ -16,6 +17,9 @@ namespace VeterinerKlinik.Models
         public decimal Weight { get; set; }
 
         public string? PhotoPath { get; set; }
+        public string? OwnerId { get; set; }
+
+        public IdentityUser? Owner { get; set; }
 
         public List<VaccineRecord> VaccineRecords { get; set; } = new();
 
