@@ -4,90 +4,367 @@
     ViewData["Title"] = "Veterinerler";
 }
 
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>🩺 Veteriner Yönetimi</h2>
-            <p class="text-muted mb-0">Veteriner bilgilerini görüntüleyin ve yönetin.</p>
-        </div>
-        <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner Ekle</a>
-    </div>
-
-    @if (TempData["Message"] != null)
-    {
-        <div class="alert alert-info">@TempData["Message"]</div>
+<style>
+    .vet-page {
+        color: #263b39;
     }
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Ad</th>
-                            <th>Soyad</th>
-                            <th>Uzmanlık Alanı</th>
-                            <th>Telefon</th>
-                            <th>E-posta</th>
-                            <th>Klinik</th>
-                            <th>Durum</th>
-                            <th>Hesap</th>
-                            <th>İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var veterinarian in Model)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@veterinarian.FirstName</td>
-                                <td>@veterinarian.LastName</td>
-                                <td>@veterinarian.Specialization</td>
-                                <td>@veterinarian.Phone</td>
-                                <td>@veterinarian.Email</td>
-                                <td>@(veterinarian.Clinic?.Name ?? "Klinik belirtilmemiş")</td>
-                                <td>
-                                    @if (veterinarian.IsActive)
-                                    {
-                                        <span class="badge bg-success">Aktif</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Pasif</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (veterinarian.UserId == null)
-                                    {
-                                        <a asp-action="CreateAccount"
-                                           asp-route-id="@veterinarian.Id"
-                                           class="btn btn-success btn-sm">
-                                            Hesap Oluştur
-                                        </a>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-success">Hesap mevcut</span>
-                                    }
-                                </td>
-                                <td>
-                                    <a asp-action="Edit"
-                                       asp-route-id="@veterinarian.Id"
-                                       class="btn btn-warning btn-sm">Düzenle</a>
+    .vet-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
 
-                                    <a asp-action="Delete"
-                                       asp-route-id="@veterinarian.Id"
-                                       class="btn btn-danger btn-sm">Sil</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+        .vet-hero::after {
+            content: "🩺";
+            position: absolute;
+            right: 35px;
+            bottom: -35px;
+            font-size: 145px;
+            opacity: .12;
+        }
 
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted mt-3">Henüz veteriner kaydı bulunmuyor.</p>
-            }
+    .vet-stat {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 16px;
+        padding: 19px;
+        height: 100%;
+    }
+
+    .vet-stat-number {
+        font-size: 28px;
+        font-weight: 800;
+        color: #176b63;
+    }
+
+    .vet-card {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 18px;
+        height: 100%;
+        overflow: hidden;
+        transition: .2s ease;
+    }
+
+        .vet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(20, 70, 60, .10);
+        }
+
+    .vet-card-top {
+        height: 8px;
+        background: linear-gradient(90deg, #176b63, #64b8a8);
+    }
+
+    .vet-avatar {
+        width: 66px;
+        height: 66px;
+        border-radius: 19px;
+        background: #eaf4f1;
+        color: #176b63;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .vet-specialty {
+        display: inline-block;
+        background: #eaf4f1;
+        color: #176b63;
+        border-radius: 20px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .vet-info-label {
+        color: #83918e;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .4px;
+        margin-bottom: 4px;
+    }
+
+    .vet-info-value {
+        color: #344b47;
+        font-size: 13px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .vet-search {
+        max-width: 360px;
+        width: 100%;
+    }
+
+    .vet-action {
+        border-radius: 9px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid py-4 vet-page">
+
+    <!-- Başlık -->
+    <div class="vet-hero mb-4">
+        <div class="position-relative" style="z-index:1;">
+            <span class="text-white-50 fw-semibold">KLİNİK EKİBİ VE HEKİM KAYITLARI</span>
+            <h2 class="fw-bold mt-2 mb-2">Veteriner Hekimler</h2>
+            <p class="mb-0">Klinik ekibinizi, uzmanlık alanlarını ve çalışma bilgilerini yönetin.</p>
         </div>
     </div>
+
+    <!-- Bildirim -->
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Özet kartları -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="vet-stat">
+                <div class="text-muted small fw-semibold">TOPLAM VETERİNER</div>
+                <div class="vet-stat-number">@Model.Count()</div>
+                <div class="small text-muted">Kayıtlı hekim</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="vet-stat">
+                <div class="text-muted small fw-semibold">AKTİF VETERİNER</div>
+                <div class="vet-stat-number">@Model.Count(v => v.IsActive)</div>
+                <div class="small text-muted">Görevine devam eden hekim</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="vet-stat">
+                <div class="text-muted small fw-semibold">HESAP OLUŞTURULAN</div>
+                <div class="vet-stat-number">@Model.Count(v => v.UserId != null)</div>
+                <div class="small text-muted">Sisteme giriş hesabı bulunan hekim</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Arama ve yeni kayıt -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Hekim Kadrosu</h4>
+            <p class="text-muted small mb-0">Veteriner bilgilerine ve yönetim işlemlerine ulaşın.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 vet-search">
+            <input type="text"
+                   id="vetSearch"
+                   class="form-control"
+                   placeholder="İsim, uzmanlık veya klinik ara..." />
+
+            <a asp-action="Create" class="btn btn-primary text-nowrap">
+                + Veteriner Ekle
+            </a>
+        </div>
+    </div>
+
+    <!-- Veteriner kartları -->
+    <div class="row g-4" id="vetList">
+
+        @foreach (var veterinarian in Model)
+        {
+            var initials =
+                (string.IsNullOrWhiteSpace(veterinarian.FirstName) ? "" : veterinarian.FirstName.Substring(0, 1)) +
+                (string.IsNullOrWhiteSpace(veterinarian.LastName) ? "" : veterinarian.LastName.Substring(0, 1));
+
+            <div class="col-12 col-md-6 col-xl-4 vet-item">
+                <div class="vet-card shadow-sm">
+
+                    <div class="vet-card-top"></div>
+
+                    <div class="p-4">
+
+                        <!-- Profil -->
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="vet-avatar">
+                                @initials.ToUpperInvariant()
+                            </div>
+
+                            <div class="flex-grow-1">
+                                <h5 class="fw-bold mb-1">
+                                    Dr. @veterinarian.FirstName @veterinarian.LastName
+                                </h5>
+
+                                <span class="vet-specialty">
+                                    @(string.IsNullOrWhiteSpace(veterinarian.Specialization)
+                                        ? "Uzmanlık belirtilmemiş"
+                                        : veterinarian.Specialization)
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Durum -->
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            @if (veterinarian.IsActive)
+                            {
+                                <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                                    ● Aktif
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2">
+                                    ● Pasif
+                                </span>
+                            }
+
+                            @if (veterinarian.UserId != null)
+                            {
+                                <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                                    Hesap mevcut
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-warning-subtle text-dark px-3 py-2">
+                                    Hesap oluşturulmamış
+                                </span>
+                            }
+                        </div>
+
+                        <hr class="opacity-25" />
+
+                        <!-- İletişim -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-12">
+                                <div class="vet-info-label">TELEFON</div>
+                                <div class="vet-info-value">
+                                    @(string.IsNullOrWhiteSpace(veterinarian.Phone)
+                                        ? "Belirtilmemiş"
+                                        : veterinarian.Phone)
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="vet-info-label">E-POSTA</div>
+                                <div class="vet-info-value">
+                                    @(string.IsNullOrWhiteSpace(veterinarian.Email)
+                                        ? "Belirtilmemiş"
+                                        : veterinarian.Email)
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="vet-info-label">BAĞLI OLDUĞU KLİNİK</div>
+                                <div class="vet-info-value">
+                                    @(veterinarian.Clinic?.Name ?? "Klinik belirtilmemiş")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-light rounded-3 p-3 mb-3">
+                            <div class="vet-info-label">ÇALIŞMA SAATLERİ</div>
+                            <div class="vet-info-value">
+                                @veterinarian.WorkStartTime.ToString()
+                                – @veterinarian.WorkEndTime.ToString()
+                            </div>
+                            <div class="vet-info-label mt-2">ÇALIŞMA GÜNLERİ</div>
+                            <div class="vet-info-value">
+                                @(string.IsNullOrWhiteSpace(veterinarian.WorkingDays)
+                                    ? "Belirtilmemiş"
+                                    : veterinarian.WorkingDays)
+                            </div>
+                        </div>
+
+                        <!-- İşlemler -->
+                        <div class="d-flex flex-wrap gap-2">
+
+                            @if (veterinarian.UserId == null)
+                            {
+                                <a asp-action="CreateAccount"
+                                   asp-route-id="@veterinarian.Id"
+                                   class="btn btn-success btn-sm vet-action flex-fill">
+                                    Hesap Oluştur
+                                </a>
+                            }
+
+                            <a asp-action="Edit"
+                               asp-route-id="@veterinarian.Id"
+                               class="btn btn-outline-primary btn-sm vet-action flex-fill">
+                                Düzenle
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@veterinarian.Id"
+                               class="btn btn-outline-danger btn-sm vet-action flex-fill">
+                                Sil
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- Arama sonucu -->
+    <div id="noVetResult" class="text-center py-5" style="display:none;">
+        <div style="font-size:45px;">🔎</div>
+        <h5 class="fw-bold mt-3">Veteriner bulunamadı</h5>
+        <p class="text-muted">Farklı bir arama kelimesi deneyin.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div style="font-size:55px;">🩺</div>
+            <h5 class="fw-bold mt-3">Henüz veteriner kaydı bulunmuyor.</h5>
+            <p class="text-muted">Yeni veteriner ekleyerek başlayabilirsiniz.</p>
+        </div>
+    }
+
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("vetSearch");
+            const noResult = document.getElementById("noVetResult");
+
+            if (!(searchInput instanceof HTMLInputElement) || !noResult) {
+                return;
+            }
+
+            searchInput.addEventListener("input", function () {
+                const search = searchInput.value.toLocaleLowerCase("tr-TR");
+                const cards = document.querySelectorAll(".vet-item");
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    const text = card.textContent.toLocaleLowerCase("tr-TR");
+                    const match = text.includes(search);
+
+                    if (card instanceof HTMLElement) {
+                        card.style.display = match ? "" : "none";
+                    }
+
+                    if (match) {
+                        visibleCount++;
+                    }
+                });
+
+                noResult.style.display =
+                    visibleCount === 0 && cards.length > 0 ? "block" : "none";
+            });
+        });
+    </script>
+}

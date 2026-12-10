@@ -108,7 +108,7 @@ namespace VeterinerKlinik.Controllers
         public IActionResult Create()
         {
             ViewBag.Clinics = _context.Clinics.ToList();
-            return View();
+            return View(new Veterinarian());
         }
         public IActionResult Edit(int id)
         {
@@ -180,6 +180,9 @@ namespace VeterinerKlinik.Controllers
                 existingVeterinarian.Email = veterinarian.Email;
                 existingVeterinarian.ClinicId = veterinarian.ClinicId;
                 existingVeterinarian.IsActive = veterinarian.IsActive;
+                existingVeterinarian.WorkStartTime = veterinarian.WorkStartTime;
+                existingVeterinarian.WorkEndTime = veterinarian.WorkEndTime;
+                existingVeterinarian.WorkingDays = veterinarian.WorkingDays;
 
                 _context.SaveChanges();
 

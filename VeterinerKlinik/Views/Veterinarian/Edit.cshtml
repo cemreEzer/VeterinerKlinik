@@ -4,53 +4,238 @@
     ViewData["Title"] = "Veteriner Düzenle";
 }
 
-<h1>Veteriner Düzenle</h1>
+<style>
+    .vet-form-page {
+        color: #263b39;
+        max-width: 1000px;
+        margin: auto;
+    }
 
-<form asp-action="Edit" method="post">
+    .vet-form-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 28px;
+        border-radius: 18px;
+    }
 
-    <input type="hidden" asp-for="Id" />
+    .vet-form-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(20, 70, 60, .05);
+    }
 
-    <div class="mb-3">
-        <label asp-for="FirstName" class="form-label">Ad</label>
-        <input asp-for="FirstName" class="form-control" />
-    </div>
+        .vet-form-card .form-label {
+            font-weight: 600;
+            color: #344c47;
+            margin-bottom: 8px;
+        }
 
-    <div class="mb-3">
-        <label asp-for="LastName" class="form-label">Soyad</label>
-        <input asp-for="LastName" class="form-control" />
-    </div>
+        .vet-form-card .form-control,
+        .vet-form-card .form-select {
+            border: 1px solid #dce7e2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            min-height: 46px;
+        }
 
-    <div class="mb-3">
-        <label asp-for="Specialization" class="form-label">Uzmanlık Alanı</label>
-        <input asp-for="Specialization" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Phone" class="form-label">Telefon</label>
-        <input asp-for="Phone" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label">E-posta</label>
-        <input asp-for="Email" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="ClinicId" class="form-label">Klinik</label>
-        <select asp-for="ClinicId" class="form-select">
-            @foreach (var clinic in ViewBag.Clinics)
-            {
-                <option value="@clinic.Id">@clinic.Name</option>
+            .vet-form-card .form-control:focus,
+            .vet-form-card .form-select:focus {
+                border-color: #23877b;
+                box-shadow: 0 0 0 .2rem rgba(35, 135, 123, .12);
             }
-        </select>
+
+    .vet-form-icon {
+        width: 42px;
+        height: 42px;
+        background: #e9f5f1;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .vet-form-section {
+        border-bottom: 1px solid #edf1ef;
+        padding-bottom: 22px;
+        margin-bottom: 22px;
+    }
+
+    .vet-form-help {
+        background: #f2f8f5;
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #547069;
+        font-size: .88rem;
+        margin-top: 8px;
+    }
+</style>
+
+<div class="container-fluid py-4 vet-form-page">
+
+    <div class="vet-form-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:48px;">👩‍⚕️</div>
+            <div>
+                <span class="text-white-50 fw-semibold">VETERİNER YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Veteriner Bilgilerini Düzenle</h2>
+                <p class="mb-0">Mevcut veterinerin bilgilerini güncelleyebilirsiniz.</p>
+            </div>
+        </div>
     </div>
 
-    <div class="form-check mb-3">
-        <input asp-for="IsActive" class="form-check-input" />
-        <label asp-for="IsActive" class="form-check-label">Aktif</label>
+    <div class="vet-form-card">
+
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="vet-form-section">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="vet-form-icon">👤</div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Kişisel Bilgiler</h5>
+                        <small class="text-muted">Veterinerin adı ve uzmanlık bilgileri</small>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FirstName" class="form-label">Ad</label>
+                        <input asp-for="FirstName" class="form-control"
+                               placeholder="Veterinerin adı" />
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="LastName" class="form-label">Soyad</label>
+                        <input asp-for="LastName" class="form-control"
+                               placeholder="Veterinerin soyadı" />
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Specialization" class="form-label">Uzmanlık Alanı</label>
+                        <input asp-for="Specialization" class="form-control"
+                               placeholder="Uzmanlık alanını girin" />
+                        <span asp-validation-for="Specialization" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vet-form-section">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="vet-form-icon">📞</div>
+                    <div>
+                        <h5 class="fw-bold mb-0">İletişim Bilgileri</h5>
+                        <small class="text-muted">Telefon ve e-posta adresi</small>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Phone" class="form-label">Telefon</label>
+                        <input asp-for="Phone" class="form-control"
+                               placeholder="05XX XXX XX XX" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Email" class="form-label">E-posta</label>
+                        <input asp-for="Email" type="email" class="form-control"
+                               placeholder="ornek@veteriner.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vet-form-section">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="vet-form-icon">🕒</div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Çalışma Programı</h5>
+                        <small class="text-muted">Çalışma saatleri ve günleri</small>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="WorkStartTime" class="form-label">İşe Başlama Saati</label>
+                        <input asp-for="WorkStartTime" type="time" class="form-control" />
+                        <span asp-validation-for="WorkStartTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="WorkEndTime" class="form-label">İşten Çıkış Saati</label>
+                        <input asp-for="WorkEndTime" type="time" class="form-control" />
+                        <span asp-validation-for="WorkEndTime" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="WorkingDays" class="form-label">Çalışma Günleri</label>
+                        <input asp-for="WorkingDays" class="form-control"
+                               placeholder="Örn. 1,2,3,4,5" />
+                        <span asp-validation-for="WorkingDays" class="text-danger small"></span>
+
+                        <div class="vet-form-help">
+                            <strong>Gün kodları:</strong><br />
+                            1: Pazartesi · 2: Salı · 3: Çarşamba ·
+                            4: Perşembe · 5: Cuma · 6: Cumartesi · 7: Pazar
+                            <br />
+                            Örnek: <strong>1,2,3,4,5</strong> hafta içi çalışmayı ifade eder.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="vet-form-icon">🏥</div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Klinik ve Durum</h5>
+                        <small class="text-muted">Bağlı olduğu klinik ve çalışma durumu</small>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ClinicId" class="form-label">Klinik</label>
+                    <select asp-for="ClinicId" class="form-select">
+                        @foreach (var clinic in ViewBag.Clinics)
+                        {
+                            <option value="@clinic.Id">@clinic.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ClinicId" class="text-danger small"></span>
+                </div>
+
+                <div class="form-check form-switch mt-3">
+                    <input asp-for="IsActive" class="form-check-input" role="switch" />
+                    <label asp-for="IsActive" class="form-check-label fw-semibold">
+                        Aktif Veteriner
+                    </label>
+                    <span asp-validation-for="IsActive" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4 mt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">
+                    Geri Dön
+                </a>
+
+                <button type="submit" class="btn btn-primary px-4">
+                    ✓ Değişiklikleri Kaydet
+                </button>
+            </div>
+
+        </form>
     </div>
+</div>
 
-    <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
-
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,12 +1,31 @@
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using Microsoft.AspNetCore.Identity;
+using VeterinerKlinik.Services;
+using ModelContextProtocol.Server;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("McpCors", policy =>
+    {
+        policy.WithOrigins("http://localhost:6274")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
+builder.Services.AddScoped<AppointmentService>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .AddAuthorizationFilters()
+    .WithToolsFromAssembly();
 
 builder.Services.AddIdentity<IdentityUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -55,11 +74,15 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseCors("McpCors");
+
 app.UseAuthentication();
 
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.MapControllerRoute(
     name: "default",

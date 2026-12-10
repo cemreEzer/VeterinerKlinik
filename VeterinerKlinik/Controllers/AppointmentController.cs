@@ -5,32 +5,22 @@ using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.Controllers
 {
     [Authorize(Roles = "Admin,Veterinarian,Member")]
     public class AppointmentController : Controller
     {
-
-        private bool HasAppointmentConflict(Appointment appointment)
-        {
-            var newStart = appointment.AppointmentDateTime;
-            var newEnd = newStart.AddMinutes(appointment.DurationMinutes);
-
-            return _context.Appointments.Any(a =>
-                a.VeterinarianId == appointment.VeterinarianId &&
-                a.Id != appointment.Id &&
-                a.Status != "İptal Edildi" &&
-                newStart < a.AppointmentDateTime.AddMinutes(a.DurationMinutes) &&
-                newEnd > a.AppointmentDateTime
-            );
-        }
-
         private readonly ApplicationDbContext _context;
+        private readonly AppointmentService _appointmentService;
 
-        public AppointmentController(ApplicationDbContext context)
+        public AppointmentController(
+      ApplicationDbContext context,
+      AppointmentService appointmentService)
         {
             _context = context;
+            _appointmentService = appointmentService;
         }
 
         public IActionResult Index()
@@ -68,11 +58,12 @@ namespace VeterinerKlinik.Controllers
         }
 
         // Yeni randevu ekleme sayfasını açar.
+        [Authorize(Roles = "Admin,Member")]
         public IActionResult Create()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            if (User.IsInRole("Member"))
+            if (User.IsInRole("Member") && !User.IsInRole("Admin"))
             {
                 ViewBag.Pets = _context.Pets
                     .Where(p => p.OwnerId == userId)
@@ -97,16 +88,15 @@ namespace VeterinerKlinik.Controllers
         }
 
         // Yeni randevuyu veritabanına kaydeder.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Member")]
         public IActionResult Create(Appointment appointment)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            if (User.IsInRole("Veterinarian"))
-                return Forbid();
-
-            if (User.IsInRole("Member") &&
+            if (User.IsInRole("Member") && !User.IsInRole("Admin") &&
                 !_context.Pets.Any(p => p.Id == appointment.PetId && p.OwnerId == userId))
             {
                 return Forbid();
@@ -129,7 +119,22 @@ namespace VeterinerKlinik.Controllers
 
             if (ModelState.IsValid && service != null)
             {
-                if (HasAppointmentConflict(appointment))
+                var veterinarian = _context.Veterinarians
+                    .FirstOrDefault(v => v.Id == appointment.VeterinarianId);
+
+                if (veterinarian == null)
+                {
+                    ModelState.AddModelError("", "Seçilen veteriner bulunamadı.");
+                }
+                else if (!veterinarian.IsActive)
+                {
+                    ModelState.AddModelError("", "Seçilen veteriner aktif değildir.");
+                }
+                else if (!_appointmentService.IsWithinWorkingHours(appointment, veterinarian))
+                {
+                    ModelState.AddModelError("", "Randevu, veterinerin çalışma günü veya saatleri dışındadır.");
+                }
+                else if (_appointmentService.HasAppointmentConflict(appointment))
                 {
                     ModelState.AddModelError("", "Bu veterinerin seçilen saatlerde başka bir randevusu bulunmaktadır.");
                 }
@@ -142,7 +147,7 @@ namespace VeterinerKlinik.Controllers
                 }
             }
 
-            if (User.IsInRole("Member"))
+            if (User.IsInRole("Member") && !User.IsInRole("Admin"))
             {
                 ViewBag.Pets = _context.Pets
                     .Where(p => p.OwnerId == userId)
@@ -166,9 +171,7 @@ namespace VeterinerKlinik.Controllers
             return View(appointment);
         }
 
-     
         [Authorize(Roles = "Admin")]
-        // Randevu düzenleme sayfasını açar.
         public IActionResult Edit(int id)
         {
             var appointment = _context.Appointments.Find(id);
@@ -179,7 +182,6 @@ namespace VeterinerKlinik.Controllers
             }
 
             ViewBag.Pets = _context.Pets.ToList();
-
             ViewBag.Veterinarians = _context.Veterinarians
                 .Select(v => new
                 {
@@ -187,13 +189,11 @@ namespace VeterinerKlinik.Controllers
                     FirstName = v.FirstName + " " + v.LastName
                 })
                 .ToList();
-
             ViewBag.Services = _context.Services.ToList();
 
             return View(appointment);
         }
-        
-        // Düzenlenen randevuyu kaydeder.
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin")]
@@ -204,16 +204,43 @@ namespace VeterinerKlinik.Controllers
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            var existingAppointment = _context.Appointments.Find(id);
+
+            if (existingAppointment == null)
             {
-                var existingAppointment = _context.Appointments.Find(id);
+                return NotFound();
+            }
 
-                if (existingAppointment == null)
+            var service = _context.Services.Find(appointment.ServiceId);
+
+            if (service == null)
+            {
+                ModelState.AddModelError("ServiceId", "Geçerli bir hizmet seçiniz.");
+            }
+            else
+            {
+                appointment.DurationMinutes = service.DurationMinutes;
+                appointment.Price = service.Price;
+            }
+
+            if (ModelState.IsValid && service != null)
+            {
+                var veterinarian = _context.Veterinarians
+                    .FirstOrDefault(v => v.Id == appointment.VeterinarianId);
+
+                if (veterinarian == null)
                 {
-                    return NotFound();
+                    ModelState.AddModelError("", "Seçilen veteriner bulunamadı.");
                 }
-
-                if (HasAppointmentConflict(appointment))
+                else if (!veterinarian.IsActive)
+                {
+                    ModelState.AddModelError("", "Seçilen veteriner aktif değildir.");
+                }
+                else if (!_appointmentService.IsWithinWorkingHours(appointment, veterinarian))
+                {
+                    ModelState.AddModelError("", "Randevu, veterinerin çalışma günü veya saatleri dışındadır.");
+                }
+                else if (_appointmentService.HasAppointmentConflict(appointment))
                 {
                     ModelState.AddModelError("", "Bu veterinerin seçilen saatlerde başka bir randevusu bulunmaktadır.");
                 }
@@ -230,12 +257,11 @@ namespace VeterinerKlinik.Controllers
 
                     _context.SaveChanges();
 
-                    return RedirectToAction("Index");
+                    return RedirectToAction(nameof(Index));
                 }
             }
 
             ViewBag.Pets = _context.Pets.ToList();
-
             ViewBag.Veterinarians = _context.Veterinarians
                 .Select(v => new
                 {
@@ -243,11 +269,12 @@ namespace VeterinerKlinik.Controllers
                     FirstName = v.FirstName + " " + v.LastName
                 })
                 .ToList();
-
             ViewBag.Services = _context.Services.ToList();
 
             return View(appointment);
         }
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Approve(int id)

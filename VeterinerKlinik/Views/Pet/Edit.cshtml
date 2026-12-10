@@ -1,47 +1,139 @@
 ﻿@model VeterinerKlinik.Models.Pet
 
 @{
-    ViewData["Title"] = "Hayvan Düzenle";
+    ViewData["Title"] = "Hayvan Bilgilerini Düzenle";
 }
 
-<h1>Hayvan Bilgilerini Düzenle</h1>
+<style>
+    .pet-form-page {
+        max-width: 850px;
+        margin: auto;
+        color: #263b39;
+    }
 
-<hr />
+    .pet-form-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 28px;
+        border-radius: 18px;
+    }
 
-<div class="row">
-    <div class="col-md-6">
+    .pet-form-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(20, 70, 60, .05);
+    }
+
+        .pet-form-card .form-label {
+            font-weight: 600;
+            color: #344c47;
+            margin-bottom: 8px;
+        }
+
+        .pet-form-card .form-control {
+            border: 1px solid #dce7e2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            min-height: 46px;
+        }
+
+            .pet-form-card .form-control:focus {
+                border-color: #23877b;
+                box-shadow: 0 0 0 .2rem rgba(35, 135, 123, .12);
+            }
+
+    .pet-form-icon {
+        width: 44px;
+        height: 44px;
+        background: #e9f5f1;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+</style>
+
+<div class="container-fluid py-4 pet-form-page">
+
+    <div class="pet-form-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:48px;">🐾</div>
+            <div>
+                <span class="text-white-50 fw-semibold">HAYVAN YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Hayvan Bilgilerini Düzenle</h2>
+                <p class="mb-0">Kayıtlı hayvanın bilgilerini güncelleyin.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="pet-form-card">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="pet-form-icon">✏️</div>
+            <div>
+                <h5 class="fw-bold mb-0">Kayıt Bilgileri</h5>
+                <small class="text-muted">Güncellemek istediğiniz alanları düzenleyin.</small>
+            </div>
+        </div>
+
         <form asp-action="Edit" method="post">
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
             <input type="hidden" asp-for="Id" />
 
             <div class="mb-3">
                 <label asp-for="Name" class="form-label">Hayvanın Adı</label>
                 <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Species" class="form-label">Türü</label>
-                <input asp-for="Species" class="form-control" />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Species" class="form-label">Türü</label>
+                    <input asp-for="Species" class="form-control" />
+                    <span asp-validation-for="Species" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Breed" class="form-label">Irkı</label>
+                    <input asp-for="Breed" class="form-control" />
+                    <span asp-validation-for="Breed" class="text-danger small"></span>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Breed" class="form-label">Irkı</label>
-                <input asp-for="Breed" class="form-control" />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BirthDate" class="form-label">Doğum Tarihi</label>
+                    <input asp-for="BirthDate" type="date" class="form-control" />
+                    <span asp-validation-for="BirthDate" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Weight" class="form-label">Ağırlık (kg)</label>
+                    <input asp-for="Weight" type="number" step="0.01"
+                           class="form-control" />
+                    <span asp-validation-for="Weight" class="text-danger small"></span>
+                </div>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="BirthDate" class="form-label">Doğum Tarihi</label>
-                <input asp-for="BirthDate" type="date" class="form-control" />
-            </div>
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4 mt-3">
+                <a asp-action="Index" class="btn btn-light border px-4">
+                    İptal
+                </a>
 
-            <div class="mb-3">
-                <label asp-for="Weight" class="form-label">Ağırlık (kg)</label>
-                <input asp-for="Weight" type="number" step="0.01" class="form-control" />
+                <button type="submit" class="btn btn-success px-4">
+                    ✓ Değişiklikleri Kaydet
+                </button>
             </div>
-
-            <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
-            <a asp-action="Index" class="btn btn-secondary">İptal</a>
 
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

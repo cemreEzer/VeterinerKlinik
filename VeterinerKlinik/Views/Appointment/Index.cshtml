@@ -4,74 +4,169 @@
     ViewData["Title"] = "Randevular";
 }
 
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="container-fluid py-3">
+
+    <!-- Sayfa başlığı -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h2>📅 Randevu Yönetimi</h2>
+            <h2 class="fw-bold mb-1">Randevu Yönetimi</h2>
             <p class="text-muted mb-0">Randevuları görüntüleyin ve yönetin.</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Ekle</a>
+
+        @if (User.IsInRole("Admin") || User.IsInRole("Member"))
+        {
+            <a asp-action="Create" class="btn btn-primary px-4">
+                + Yeni Randevu Oluştur
+            </a>
+        }
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
+    <!-- Randevu listesi -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-3 p-md-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h5 class="fw-bold mb-1">Randevu Listesi</h5>
+                    <small class="text-muted">Kayıtlı randevuların detayları</small>
+                </div>
+
+                <div style="max-width: 320px; width: 100%;">
+                    <input type="text"
+                           id="appointmentSearch"
+                           class="form-control"
+                           placeholder="Randevularda ara..."
+                           onkeyup="filterAppointments()" />
+                </div>
+            </div>
+
             <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
                         <tr>
+                            <th>Randevu No</th>
                             <th>Hayvan</th>
                             <th>Veteriner</th>
                             <th>Hizmet</th>
                             <th>Tarih ve Saat</th>
-                            <th>Süre (Dakika)</th>
+                            <th>Süre</th>
                             <th>Ücret</th>
                             <th>Durum</th>
                             <th>Muayene Notu</th>
                             <th>İşlemler</th>
                         </tr>
                     </thead>
-                    <tbody>
+
+                    <tbody id="appointmentTable">
                         @foreach (var appointment in Model)
                         {
                             <tr>
-                                <td class="fw-semibold">@appointment.Pet?.Name</td>
-                                <td>@appointment.Veterinarian?.FirstName @appointment.Veterinarian?.LastName</td>
-                                <td>@appointment.Service?.Name</td>
-                                <td>@appointment.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</td>
-                                <td>@appointment.DurationMinutes dk.</td>
-                                <td>@appointment.Price.ToString("N2") ₺</td>
+                                <td class="fw-semibold text-muted">
+                                    #@appointment.Id
+                                </td>
+
+                                <td class="fw-semibold">
+                                    @appointment.Pet?.Name
+                                </td>
+
+                                <td>
+                                    @appointment.Veterinarian?.FirstName
+                                    @appointment.Veterinarian?.LastName
+                                </td>
+
+                                <td>
+                                    @appointment.Service?.Name
+                                </td>
+
+                                <td class="text-nowrap">
+                                    @appointment.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+
+                                <td class="text-nowrap">
+                                    @appointment.DurationMinutes dk.
+                                </td>
+
+                                <td class="text-nowrap fw-semibold">
+                                    @appointment.Price.ToString("N2") ₺
+                                </td>
+
                                 <td>
                                     @if (appointment.Status == "Onaylandı")
                                     {
-                                        <span class="badge bg-success">Onaylandı</span>
+                                        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                                            Onaylandı
+                                        </span>
                                     }
                                     else if (appointment.Status == "İptal Edildi")
                                     {
-                                        <span class="badge bg-danger">İptal Edildi</span>
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2">
+                                            İptal Edildi
+                                        </span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-warning text-dark">@appointment.Status</span>
+                                        <span class="badge rounded-pill bg-warning-subtle text-dark px-3 py-2">
+                                            @appointment.Status
+                                        </span>
                                     }
                                 </td>
-                                <td>@appointment.ExaminationNote</td>
+
                                 <td>
-                                    @if (appointment.Status == "Bekliyor")
-                                    {
-                                        <form asp-action="Approve" asp-route-id="@appointment.Id" method="post" class="d-inline">
-                                            <button type="submit" class="btn btn-success btn-sm">Onayla</button>
-                                        </form>
+                                    @(string.IsNullOrWhiteSpace(appointment.ExaminationNote)
+                                        ? "-"
+                                        : appointment.ExaminationNote)
+                                </td>
 
-                                        <form asp-action="Reject" asp-route-id="@appointment.Id" method="post" class="d-inline">
-                                            <button type="submit" class="btn btn-danger btn-sm">Reddet</button>
-                                        </form>
-                                    }
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
 
-                                    <a asp-action="Edit" asp-route-id="@appointment.Id"
-                                       class="btn btn-warning btn-sm">Düzenle</a>
+                                        @if (appointment.Status == "Bekliyor" &&
+                                             (User.IsInRole("Admin") || User.IsInRole("Veterinarian")))
+                                        {
+                                            <form asp-action="Approve"
+                                                  asp-route-id="@appointment.Id"
+                                                  method="post">
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    Onayla
+                                                </button>
+                                            </form>
 
-                                    <a asp-action="Delete" asp-route-id="@appointment.Id"
-                                       class="btn btn-danger btn-sm">Sil</a>
+                                            <form asp-action="Reject"
+                                                  asp-route-id="@appointment.Id"
+                                                  method="post">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    Reddet
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@appointment.Id"
+                                               class="btn btn-outline-primary btn-sm">
+                                                Düzenle
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@appointment.Id"
+                                               class="btn btn-outline-secondary btn-sm">
+                                                Sil
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="10" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <h5>Henüz randevu bulunmuyor.</h5>
+                                        <p class="mb-0">Yeni bir randevu oluşturduğunuzda burada görüntülenecektir.</p>
+                                    </div>
                                 </td>
                             </tr>
                         }
@@ -79,10 +174,25 @@
                 </table>
             </div>
 
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted mt-3">Henüz randevu kaydı bulunmuyor.</p>
-            }
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function filterAppointments() {
+            const searchValue = document
+                .getElementById("appointmentSearch")
+                .value
+                .toLowerCase();
+
+            const rows = document.querySelectorAll("#appointmentTable tr");
+
+            rows.forEach(function (row) {
+                const rowText = row.textContent.toLowerCase();
+
+                row.style.display = rowText.includes(searchValue) ? "" : "none";
+            });
+        }
+    </script>
+}

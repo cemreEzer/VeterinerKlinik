@@ -1,67 +1,193 @@
 ﻿@model VeterinerKlinik.Models.Appointment
+@using Microsoft.AspNetCore.Mvc.Rendering
 
-<h2>Randevu Düzenle</h2>
+@{
+    ViewData["Title"] = "Randevu Düzenle";
+}
 
-<form asp-action="Edit" method="post">
+<style>
+    .appointment-form-page {
+        max-width: 950px;
+        margin: auto;
+        color: #263b39;
+    }
 
-    <input type="hidden" asp-for="Id" />
+    .appointment-form-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 28px;
+        border-radius: 18px;
+    }
 
-    <div class="mb-3">
-        <label class="form-label">Hayvan</label>
-        <select asp-for="PetId" class="form-control"
-                asp-items="@(new SelectList(ViewBag.Pets, "Id", "Name"))">
-            <option value="">Hayvan Seçiniz</option>
-        </select>
+    .appointment-form-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(20, 70, 60, .05);
+    }
+
+        .appointment-form-card .form-label {
+            font-weight: 600;
+            color: #344c47;
+            margin-bottom: 8px;
+        }
+
+        .appointment-form-card .form-control,
+        .appointment-form-card .form-select {
+            border: 1px solid #dce7e2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            min-height: 46px;
+        }
+
+        .appointment-form-card textarea.form-control {
+            min-height: 110px;
+        }
+
+        .appointment-form-card .form-control:focus,
+        .appointment-form-card .form-select:focus {
+            border-color: #23877b;
+            box-shadow: 0 0 0 .2rem rgba(35, 135, 123, .12);
+        }
+
+    .appointment-form-icon {
+        width: 44px;
+        height: 44px;
+        background: #e9f5f1;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .appointment-section-title {
+        font-weight: 700;
+        color: #344c47;
+        margin-bottom: 18px;
+    }
+</style>
+
+<div class="container-fluid py-4 appointment-form-page">
+
+    <div class="appointment-form-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:48px;">📅</div>
+            <div>
+                <span class="text-white-50 fw-semibold">RANDEVU YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Randevu Düzenle</h2>
+                <p class="mb-0">Mevcut randevunun bilgilerini güncelleyin.</p>
+            </div>
+        </div>
     </div>
 
-    <div class="mb-3">
-        <label class="form-label">Veteriner</label>
-        <select asp-for="VeterinarianId" class="form-control"
-                asp-items="@(new SelectList(ViewBag.Veterinarians, "Id", "FirstName"))">
-            <option value="">Veteriner Seçiniz</option>
-        </select>
+    <div class="appointment-form-card">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="appointment-form-icon">✏️</div>
+            <div>
+                <h5 class="fw-bold mb-0">Randevu Bilgileri</h5>
+                <small class="text-muted">Güncellemek istediğiniz alanları düzenleyin.</small>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post">
+
+            <div asp-validation-summary="All" class="alert alert-danger mb-3"></div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <h6 class="appointment-section-title">Hasta ve Randevu Bilgileri</h6>
+
+            <div class="mb-3">
+                <label asp-for="PetId" class="form-label">Hayvan</label>
+                <select asp-for="PetId" class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Pets, "Id", "Name"))">
+                    <option value="">Hayvan Seçiniz</option>
+                </select>
+                <span asp-validation-for="PetId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="VeterinarianId" class="form-label">Veteriner</label>
+                <select asp-for="VeterinarianId" class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Veterinarians, "Id", "FirstName"))">
+                    <option value="">Veteriner Seçiniz</option>
+                </select>
+                <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ServiceId" class="form-label">Hizmet</label>
+                <select asp-for="ServiceId" class="form-select"
+                        asp-items="@(new SelectList(ViewBag.Services, "Id", "Name"))">
+                    <option value="">Hizmet Seçiniz</option>
+                </select>
+                <span asp-validation-for="ServiceId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AppointmentDateTime" class="form-label">
+                    Randevu Tarihi ve Saati
+                </label>
+                <input asp-for="AppointmentDateTime"
+                       type="datetime-local"
+                       asp-format="{0:yyyy-MM-ddTHH:mm}"
+                       class="form-control" />
+                <span asp-validation-for="AppointmentDateTime" class="text-danger small"></span>
+            </div>
+
+            <hr class="my-4" />
+
+            <h6 class="appointment-section-title">Ücret ve Durum Bilgileri</h6>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DurationMinutes" class="form-label">Süre (Dakika)</label>
+                    <input asp-for="DurationMinutes" type="number" class="form-control" />
+                    <span asp-validation-for="DurationMinutes" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Price" class="form-label">Ücret (₺)</label>
+                    <input asp-for="Price" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="Price" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label">Randevu Durumu</label>
+                <select asp-for="Status" class="form-select">
+                    <option value="Bekliyor">Bekliyor</option>
+                    <option value="Onaylandı">Onaylandı</option>
+                    <option value="Tamamlandı">Tamamlandı</option>
+                    <option value="İptal Edildi">İptal Edildi</option>
+                </select>
+                <span asp-validation-for="Status" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ExaminationNote" class="form-label">Muayene Notu</label>
+                <textarea asp-for="ExaminationNote" class="form-control"
+                          placeholder="Muayene ile ilgili notları buraya yazabilirsiniz."></textarea>
+                <span asp-validation-for="ExaminationNote" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">
+                    Geri Dön
+                </a>
+
+                <button type="submit" class="btn btn-success px-4">
+                    ✓ Değişiklikleri Kaydet
+                </button>
+            </div>
+
+        </form>
     </div>
+</div>
 
-    <div class="mb-3">
-        <label class="form-label">Hizmet</label>
-        <select asp-for="ServiceId" class="form-control"
-                asp-items="@(new SelectList(ViewBag.Services, "Id", "Name"))">
-            <option value="">Hizmet Seçiniz</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="AppointmentDateTime" class="form-label">Randevu Tarihi ve Saati</label>
-        <input asp-for="AppointmentDateTime" type="datetime-local"
-               asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="DurationMinutes" class="form-label">Süre (Dakika)</label>
-        <input asp-for="DurationMinutes" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Price" class="form-label">Ücret (₺)</label>
-        <input asp-for="Price" type="number" step="0.01" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="Status" class="form-label">Randevu Durumu</label>
-        <select asp-for="Status" class="form-control">
-            <option value="Bekliyor">Bekliyor</option>
-            <option value="Onaylandı">Onaylandı</option>
-            <option value="Tamamlandı">Tamamlandı</option>
-            <option value="İptal Edildi">İptal Edildi</option>
-        </select>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="ExaminationNote" class="form-label">Muayene Notu</label>
-        <textarea asp-for="ExaminationNote" class="form-control"></textarea>
-    </div>
-
-    <button type="submit" class="btn btn-success">Değişiklikleri Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
-
-</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

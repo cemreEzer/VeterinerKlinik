@@ -4,36 +4,137 @@
     ViewData["Title"] = "Veteriner Hesabı Oluştur";
 }
 
-<div class="container mt-4">
-    <h2>Veteriner Hesabı Oluştur</h2>
-    <p>Veteriner için giriş e-posta adresini ve şifresini belirleyin.</p>
+<style>
+    .account-form-page {
+        color: #263b39;
+        max-width: 850px;
+        margin: auto;
+    }
 
-    <form asp-action="CreateAccount" method="post">
-        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    .account-form-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 28px;
+        border-radius: 18px;
+    }
 
-        <input type="hidden" asp-for="VeterinarianId" />
+    .account-form-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(20, 70, 60, .05);
+    }
 
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label">E-posta</label>
-            <input asp-for="Email" class="form-control" />
-            <span asp-validation-for="Email" class="text-danger"></span>
+        .account-form-card .form-label {
+            font-weight: 600;
+            color: #344c47;
+            margin-bottom: 8px;
+        }
+
+        .account-form-card .form-control {
+            border: 1px solid #dce7e2;
+            border-radius: 10px;
+            padding: 12px 14px;
+            min-height: 46px;
+        }
+
+            .account-form-card .form-control:focus {
+                border-color: #23877b;
+                box-shadow: 0 0 0 .2rem rgba(35, 135, 123, .12);
+            }
+
+    .account-form-icon {
+        width: 42px;
+        height: 42px;
+        background: #e9f5f1;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .account-form-help {
+        background: #f2f8f5;
+        border-radius: 10px;
+        padding: 14px;
+        color: #547069;
+        font-size: .9rem;
+    }
+</style>
+
+<div class="container-fluid py-4 account-form-page">
+
+    <div class="account-form-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:48px;">🔐</div>
+            <div>
+                <span class="text-white-50 fw-semibold">HESAP YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Veteriner Hesabı Oluştur</h2>
+                <p class="mb-0">Veteriner için sisteme giriş hesabı tanımlayın.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="account-form-card">
+
+        <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="account-form-icon">👤</div>
+            <div>
+                <h5 class="fw-bold mb-0">Giriş Bilgileri</h5>
+                <small class="text-muted">Veterinerin kullanacağı e-posta ve şifre</small>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label">Şifre</label>
-            <input asp-for="Password" class="form-control" />
-            <span asp-validation-for="Password" class="text-danger"></span>
-        </div>
+        <form asp-action="CreateAccount" method="post">
 
-        <div class="mb-3">
-            <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrarı</label>
-            <input asp-for="ConfirmPassword" class="form-control" />
-            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-        </div>
+            <div asp-validation-summary="All" class="alert alert-danger mb-3"></div>
 
-        <button type="submit" class="btn btn-success">Hesap Oluştur</button>
-        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
-    </form>
+            <input type="hidden" asp-for="VeterinarianId" />
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">E-posta Adresi</label>
+                <input asp-for="Email" type="email" class="form-control"
+                       placeholder="ornek@veteriner.com" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifre</label>
+                <input asp-for="Password" type="password" class="form-control"
+                       placeholder="Güçlü bir şifre belirleyin" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrarı</label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control"
+                       placeholder="Şifreyi tekrar girin" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <div class="account-form-help mb-4">
+                <strong>🔒 Güvenlik hatırlatması</strong>
+                <p class="mb-0 mt-1">
+                    Veteriner hesabı için belirlenen giriş bilgilerini güvenli şekilde
+                    saklayın. Şifreyi başkalarıyla paylaşmayın.
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">
+                    Geri Dön
+                </a>
+
+                <button type="submit" class="btn btn-success px-4">
+                    ✓ Hesabı Oluştur
+                </button>
+            </div>
+
+        </form>
+    </div>
 </div>
 
 @section Scripts {

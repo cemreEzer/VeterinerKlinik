@@ -2,65 +2,254 @@
 
 @{
     ViewData["Title"] = "Hizmetler";
+
+    var activeCount = Model.Count(s => s.IsActive);
+    var passiveCount = Model.Count(s => !s.IsActive);
 }
 
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>🩺 Klinik Hizmetleri Yönetimi</h2>
-            <p class="text-muted mb-0">Klinikte sunulan hizmetleri görüntüleyin ve yönetin.</p>
-        </div>
-        <a asp-action="Create" class="btn btn-primary">+ Yeni Hizmet Ekle</a>
-    </div>
+<style>
+    .service-page {
+        color: #263b39;
+    }
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Hizmet Adı</th>
-                            <th>Açıklama</th>
-                            <th>Süre (Dakika)</th>
-                            <th>Ücret</th>
-                            <th>Durum</th>
-                            <th>İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var service in Model)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@service.Name</td>
-                                <td>@service.Description</td>
-                                <td>@service.DurationMinutes dk.</td>
-                                <td>@service.Price.ToString("C2")</td>
-                                <td>
-                                    @if (service.IsActive)
-                                    {
-                                        <span class="badge bg-success">Aktif</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-secondary">Pasif</span>
-                                    }
-                                </td>
-                                <td>
-                                    <a asp-action="Edit" asp-route-id="@service.Id"
-                                       class="btn btn-warning btn-sm">Düzenle</a>
-                                    <a asp-action="Delete" asp-route-id="@service.Id"
-                                       class="btn btn-danger btn-sm">Sil</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    .service-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+    }
+
+    .service-stat {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .service-stat-number {
+        font-size: 30px;
+        font-weight: 800;
+        color: #176b63;
+    }
+
+    .service-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 17px;
+        padding: 22px;
+        height: 100%;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(20, 70, 60, .09);
+        }
+
+    .service-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9f5f1;
+        border-radius: 14px;
+        font-size: 23px;
+    }
+
+    .service-price {
+        font-size: 25px;
+        font-weight: 800;
+        color: #176b63;
+    }
+
+    .service-search {
+        max-width: 350px;
+    }
+
+    .service-description {
+        min-height: 48px;
+        color: #71817d;
+    }
+</style>
+
+<div class="container-fluid py-4 service-page">
+
+    <!-- Başlık -->
+    <div class="service-hero mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="text-white-50 fw-semibold">KLİNİK VE TEDAVİ HİZMETLERİ</span>
+                <h2 class="fw-bold mt-2 mb-2">Hizmet Yönetimi</h2>
+                <p class="mb-0">Klinikte sunulan hizmetleri, ücretleri ve işlem sürelerini yönetin.</p>
             </div>
 
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted mt-3">Henüz hizmet kaydı bulunmuyor.</p>
-            }
+            <div style="font-size:65px; opacity:.85;">🩺</div>
         </div>
     </div>
+
+    <!-- İstatistikler -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="service-stat">
+                <div class="text-muted small fw-semibold">TOPLAM HİZMET</div>
+                <div class="service-stat-number">@Model.Count</div>
+                <div class="small text-muted">Kayıtlı hizmet sayısı</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="service-stat">
+                <div class="text-muted small fw-semibold">AKTİF HİZMET</div>
+                <div class="service-stat-number">@activeCount</div>
+                <div class="small text-muted">Sunulmaya devam eden hizmetler</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="service-stat">
+                <div class="text-muted small fw-semibold">PASİF HİZMET</div>
+                <div class="service-stat-number" style="color:#87918e;">@passiveCount</div>
+                <div class="small text-muted">Şu anda sunulmayan hizmetler</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Arama ve ekleme -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Klinik Hizmetleri</h4>
+            <p class="text-muted small mb-0">Hizmet detaylarını inceleyin ve yönetin.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 service-search w-100" style="max-width:500px;">
+            <input type="text"
+                   id="serviceSearch"
+                   class="form-control"
+                   placeholder="Hizmet adı veya açıklama ara..." />
+
+            <a asp-action="Create" class="btn btn-primary text-nowrap">
+                + Yeni Hizmet
+            </a>
+        </div>
+    </div>
+
+    <!-- Hizmet kartları -->
+    <div class="row g-3" id="serviceList">
+
+        @foreach (var service in Model)
+        {
+            <div class="col-12 col-md-6 col-xl-4 service-item">
+                <div class="service-card">
+
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="service-icon">🩺</div>
+
+                        @if (service.IsActive)
+                        {
+                            <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                                Aktif
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2">
+                                Pasif
+                            </span>
+                        }
+                    </div>
+
+                    <h5 class="fw-bold mb-2">@service.Name</h5>
+
+                    <p class="service-description small mb-3">
+                        @(string.IsNullOrWhiteSpace(service.Description)
+                            ? "Bu hizmet için açıklama eklenmemiş."
+                            : service.Description)
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-3">
+                        <div>
+                            <div class="text-muted small">Hizmet Ücreti</div>
+                            <div class="service-price">@service.Price.ToString("C2")</div>
+                        </div>
+
+                        <div class="text-end">
+                            <div class="text-muted small">İşlem Süresi</div>
+                            <div class="fw-bold fs-5">@service.DurationMinutes dk.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a asp-action="Edit"
+                           asp-route-id="@service.Id"
+                           class="btn btn-outline-primary btn-sm flex-fill">
+                            Düzenle
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@service.Id"
+                           class="btn btn-outline-danger btn-sm flex-fill">
+                            Sil
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <div id="noServiceResult" class="text-center py-5" style="display:none;">
+        <div style="font-size:45px;">🔎</div>
+        <h5 class="fw-bold mt-3">Hizmet bulunamadı.</h5>
+        <p class="text-muted">Başka bir arama kelimesi deneyin.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div style="font-size:45px;">🩺</div>
+            <h5 class="fw-bold mt-3">Henüz hizmet kaydı bulunmuyor.</h5>
+            <p class="text-muted">Yeni bir hizmet ekleyerek başlayabilirsiniz.</p>
+        </div>
+    }
+
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("serviceSearch");
+            const noResult = document.getElementById("noServiceResult");
+
+            if (!(searchInput instanceof HTMLInputElement) || !noResult) {
+                return;
+            }
+
+            searchInput.addEventListener("input", function () {
+                const search = searchInput.value.toLocaleLowerCase("tr-TR");
+                const cards = document.querySelectorAll(".service-item");
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    const text = card.textContent.toLocaleLowerCase("tr-TR");
+                    const match = text.includes(search);
+
+                    if (card instanceof HTMLElement) {
+                        card.style.display = match ? "" : "none";
+                    }
+
+                    if (match) {
+                        visibleCount++;
+                    }
+                });
+
+                noResult.style.display =
+                    visibleCount === 0 && cards.length > 0 ? "block" : "none";
+            });
+        });
+    </script>
+}

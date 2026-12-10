@@ -2,88 +2,270 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="container py-4">
+<style>
+    .dashboard-welcome {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        border-radius: 20px;
+        padding: 38px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
 
-    <div class="p-5 mb-4 rounded-4 text-white"
-         style="background: linear-gradient(135deg, #176B87, #64CCC5);">
-        <h1 class="display-5 fw-bold">Veteriner Klinik Yönetim Sistemi</h1>
-        <p class="fs-5 mb-0">
-            Kliniğinizin tüm işlemlerini kolayca yönetin.
-        </p>
-        <p class="mt-3 mb-0">
-            Sağlıklı patiler, mutlu dostlar! 🐾
-        </p>
+        .dashboard-welcome::after {
+            content: "🐾";
+            position: absolute;
+            right: 35px;
+            bottom: -25px;
+            font-size: 145px;
+            opacity: .13;
+        }
+
+    .dashboard-card {
+        border: 1px solid #edf1ef;
+        border-radius: 17px;
+        transition: transform .2s ease, box-shadow .2s ease;
+        height: 100%;
+        background: white;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(20, 70, 60, .10) !important;
+        }
+
+    .dashboard-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        background: #eaf4f1;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-card .card-title {
+        color: #263b39;
+        font-weight: 700;
+    }
+
+    .dashboard-card .card-text {
+        color: #83918e;
+        min-height: 48px;
+    }
+
+    .dashboard-link {
+        color: #176b63;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .dashboard-link:hover {
+            color: #124e49;
+        }
+
+    .dashboard-section-title {
+        color: #263b39;
+        font-weight: 700;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <!-- Karşılama alanı -->
+    <div class="dashboard-welcome mb-5">
+        <div class="position-relative" style="z-index: 1;">
+            <span class="text-white-50 fw-semibold">VETERİNER KLİNİK YÖNETİM SİSTEMİ</span>
+
+            <h1 class="fw-bold mt-3 mb-2">
+                Hoş geldiniz!
+            </h1>
+
+            <p class="mb-3 fs-5">
+                Kliniğinizin işlemlerini tek bir yerden kolayca yönetin.
+            </p>
+
+            <span class="badge rounded-pill bg-light text-success px-3 py-2">
+                🐾 Sağlıklı patiler, mutlu dostlar!
+            </span>
+        </div>
     </div>
 
-    <h3 class="mb-4">Yönetim Paneli</h3>
+    <!-- Yönetim alanları -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="dashboard-section-title mb-1">Kontrol Paneli</h3>
+            <p class="text-muted mb-0">İhtiyacınız olan bölüme kolayca ulaşın.</p>
+        </div>
+    </div>
 
     <div class="row g-4">
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title">🏥 Klinik Yönetimi</h5>
-                    <p class="card-text">Klinik bilgilerini görüntüleyin ve yönetin.</p>
-                    <a asp-controller="Clinic" asp-action="Index"
-                       class="btn btn-outline-primary">Kliniğe Git</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <!-- Klinik -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">🏥</div>
+                        <h5 class="card-title">Klinik Yönetimi</h5>
+                        <p class="card-text">Klinik bilgilerini, adres ve iletişim detaylarını yönetin.</p>
+                        <a asp-controller="Clinic" asp-action="Index" class="dashboard-link">
+                            Kliniğe Git →
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title">👨‍⚕️ Veteriner Yönetimi</h5>
-                    <p class="card-text">Veteriner hekim kayıtlarını yönetin.</p>
-                    <a asp-controller="Veterinarian" asp-action="Index"
-                       class="btn btn-outline-primary">Veterinerlere Git</a>
+            <!-- Veteriner -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">👨‍⚕️</div>
+                        <h5 class="card-title">Veteriner Yönetimi</h5>
+                        <p class="card-text">Veteriner hekimleri ve çalışma bilgilerini yönetin.</p>
+                        <a asp-controller="Veterinarian" asp-action="Index" class="dashboard-link">
+                            Veterinerlere Git →
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title">🐶 Evcil Hayvan Yönetimi</h5>
-                    <p class="card-text">Evcil hayvan kayıtlarını görüntüleyin.</p>
-                    <a asp-controller="Pet" asp-action="Index"
-                       class="btn btn-outline-primary">Hayvanlara Git</a>
+            <!-- Hayvanlar -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">🐶</div>
+                        <h5 class="card-title">Evcil Hayvan Yönetimi</h5>
+                        <p class="card-text">Kayıtlı hayvanları ve hasta bilgilerini görüntüleyin.</p>
+                        <a asp-controller="Pet" asp-action="Index" class="dashboard-link">
+                            Hayvanlara Git →
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title">💉 Aşı Kayıtları</h5>
-                    <p class="card-text">Aşı geçmişlerini ve kayıtlarını yönetin.</p>
-                    <a asp-controller="VaccineRecord" asp-action="Index"
-                       class="btn btn-outline-primary">Aşı Kayıtlarına Git</a>
+            <!-- Aşılar -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">💉</div>
+                        <h5 class="card-title">Aşı Kayıtları</h5>
+                        <p class="card-text">Aşı geçmişlerini ve sonraki doz tarihlerini takip edin.</p>
+                        <a asp-controller="VaccineRecord" asp-action="Index" class="dashboard-link">
+                            Aşı Kayıtlarına Git →
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title">🩺 Hizmet Yönetimi</h5>
-                    <p class="card-text">Klinikte sunulan hizmetleri yönetin.</p>
-                    <a asp-controller="Service" asp-action="Index"
-                       class="btn btn-outline-primary">Hizmetlere Git</a>
+            <!-- Hizmetler -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">🩺</div>
+                        <h5 class="card-title">Hizmet Yönetimi</h5>
+                        <p class="card-text">Klinikte sunulan muayene ve tedavi hizmetlerini yönetin.</p>
+                        <a asp-controller="Service" asp-action="Index" class="dashboard-link">
+                            Hizmetlere Git →
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body">
-                    <h5 class="card-title">📅 Randevu Yönetimi</h5>
-                    <p class="card-text">Randevuları görüntüleyin ve düzenleyin.</p>
-                    <a asp-controller="Appointment" asp-action="Index"
-                       class="btn btn-outline-primary">Randevulara Git</a>
+            <!-- Randevular -->
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">📅</div>
+                        <h5 class="card-title">Randevu Yönetimi</h5>
+                        <p class="card-text">Randevuları görüntüleyin, onaylayın ve yönetin.</p>
+                        <a asp-controller="Appointment" asp-action="Index" class="dashboard-link">
+                            Randevulara Git →
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
+        }
+
+        @if (User.IsInRole("Veterinarian"))
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">📅</div>
+                        <h5 class="card-title">Randevularım</h5>
+                        <p class="card-text">Size atanmış randevuları görüntüleyin ve bekleyen talepleri değerlendirin.</p>
+                        <a asp-controller="Appointment" asp-action="Index" class="dashboard-link">
+                            Randevularıma Git →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (User.IsInRole("Member"))
+        {
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">🐶</div>
+                        <h5 class="card-title">Hayvanlarım</h5>
+                        <p class="card-text">Evcil hayvanlarınızın bilgilerini görüntüleyin ve yönetin.</p>
+                        <a asp-controller="Pet" asp-action="Index" class="dashboard-link">
+                            Hayvanlarıma Git →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">💉</div>
+                        <h5 class="card-title">Aşı Geçmişim</h5>
+                        <p class="card-text">Evcil hayvanlarınızın aşı kayıtlarını takip edin.</p>
+                        <a asp-controller="VaccineRecord" asp-action="Index" class="dashboard-link">
+                            Aşı Kayıtlarına Git →
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">📅</div>
+                        <h5 class="card-title">Randevularım</h5>
+                        <p class="card-text">Randevularınızı görüntüleyin ve yeni randevu talebi oluşturun.</p>
+                        <a asp-controller="Appointment" asp-action="Index" class="dashboard-link">
+                            Randevularıma Git →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!User.Identity!.IsAuthenticated)
+        {
+            <div class="col-12">
+                <div class="card dashboard-card shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="dashboard-icon">🐾</div>
+                        <h5 class="card-title">Kliniğimizin dijital yönetim sistemi</h5>
+                        <p class="card-text">Hayvanlarınızı ve randevularınızı yönetmek için giriş yapın.</p>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">
+                            Giriş Yap
+                        </a>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary ms-2">
+                            Kayıt Ol
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
 
     </div>
 </div>

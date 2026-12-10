@@ -2,56 +2,319 @@
 
 @{
     ViewData["Title"] = "Aşı Kayıtları";
+
+    var today = DateTime.Today;
+    var upcomingCount = Model.Count(v => v.NextDoseDate.HasValue &&
+        v.NextDoseDate.Value.Date >= today &&
+        v.NextDoseDate.Value.Date <= today.AddDays(30));
+
+    var overdueCount = Model.Count(v => v.NextDoseDate.HasValue &&
+        v.NextDoseDate.Value.Date < today);
 }
 
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>💉 Aşı Kayıtları Yönetimi</h2>
-            <p class="text-muted mb-0">Evcil hayvanların aşı geçmişini görüntüleyin ve yönetin.</p>
+<style>
+    .vaccine-page {
+        color: #263b39;
+    }
+
+    .vaccine-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .vaccine-hero::after {
+            content: "💉";
+            position: absolute;
+            right: 35px;
+            bottom: -35px;
+            font-size: 145px;
+            opacity: .13;
+        }
+
+    .vaccine-stat {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .vaccine-stat-number {
+        font-size: 29px;
+        font-weight: 800;
+        color: #176b63;
+    }
+
+        .vaccine-stat-number.warning {
+            color: #c58a18;
+        }
+
+        .vaccine-stat-number.danger {
+            color: #c34d4d;
+        }
+
+    .vaccine-table-card {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .vaccine-table th {
+        background: #f3f7f5;
+        color: #60736f;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        padding: 16px;
+        white-space: nowrap;
+    }
+
+    .vaccine-table td {
+        padding: 16px;
+        vertical-align: middle;
+    }
+
+    .vaccine-name {
+        font-weight: 700;
+        color: #263b39;
+    }
+
+    .vaccine-pet {
+        font-weight: 600;
+        color: #176b63;
+    }
+
+    .vaccine-search {
+        max-width: 350px;
+        width: 100%;
+    }
+
+    .vaccine-action {
+        border-radius: 9px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid py-4 vaccine-page">
+
+    <!-- Başlık -->
+    <div class="vaccine-hero mb-4">
+        <div class="position-relative" style="z-index:1;">
+            <span class="text-white-50 fw-semibold">SAĞLIK VE AŞILAMA TAKİBİ</span>
+            <h2 class="fw-bold mt-2 mb-2">Aşı Kayıtları</h2>
+            <p class="mb-0">Evcil hayvanların aşı geçmişini ve yaklaşan doz tarihlerini takip edin.</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">+ Yeni Aşı Kaydı Ekle</a>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Hayvan ID</th>
-                            <th>Aşı Adı</th>
-                            <th>Uygulama Tarihi</th>
-                            <th>Sonraki Doz Tarihi</th>
-                            <th>İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var vaccine in Model)
-                        {
-                            <tr>
-                                <td>@vaccine.PetId</td>
-                                <td class="fw-semibold">@vaccine.VaccineName</td>
-                                <td>@vaccine.ApplicationDate.ToShortDateString()</td>
-                                <td>
-                                    @(vaccine.NextDoseDate?.ToShortDateString() ?? "Belirtilmedi")
-                                </td>
-                                <td>
-                                    <a asp-action="Edit" asp-route-id="@vaccine.Id"
-                                       class="btn btn-warning btn-sm">Düzenle</a>
-                                    <a asp-action="Delete" asp-route-id="@vaccine.Id"
-                                       class="btn btn-danger btn-sm">Sil</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <!-- Özet kartları -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="vaccine-stat">
+                <div class="text-muted small fw-semibold">TOPLAM AŞI KAYDI</div>
+                <div class="vaccine-stat-number">@Model.Count</div>
+                <div class="small text-muted">Sistemdeki aşı kayıtları</div>
             </div>
+        </div>
 
-            @if (!Model.Any())
+        <div class="col-12 col-md-4">
+            <div class="vaccine-stat">
+                <div class="text-muted small fw-semibold">YAKLAŞAN DOZLAR</div>
+                <div class="vaccine-stat-number warning">@upcomingCount</div>
+                <div class="small text-muted">Önümüzdeki 30 gün içindeki dozlar</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="vaccine-stat">
+                <div class="text-muted small fw-semibold">TARİHİ GEÇEN DOZLAR</div>
+                <div class="vaccine-stat-number danger">@overdueCount</div>
+                <div class="small text-muted">Kontrol edilmesi gereken kayıtlar</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bilgilendirme -->
+    @if (upcomingCount > 0 || overdueCount > 0)
+    {
+        <div class="alert alert-warning border-0 shadow-sm rounded-3 mb-4">
+            <strong>Hatırlatma:</strong>
+            @if (overdueCount > 0)
             {
-                <p class="text-center text-muted mt-3">Henüz aşı kaydı bulunmuyor.</p>
+                <span>@overdueCount aşının sonraki doz tarihi geçmiş.</span>
             }
+            @if (upcomingCount > 0)
+            {
+                <span>@upcomingCount aşının sonraki doz tarihi önümüzdeki 30 gün içinde.</span>
+            }
+            Kayıtları kontrol etmeyi unutmayın.
+        </div>
+    }
+
+    <!-- Liste başlığı ve arama -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Aşı Geçmişi</h4>
+            <p class="text-muted small mb-0">Hayvanların aşı uygulamalarını görüntüleyin.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 vaccine-search">
+            <input type="text"
+                   id="vaccineSearch"
+                   class="form-control"
+                   placeholder="Hayvan veya aşı adıyla ara..." />
+
+            <a asp-action="Create" class="btn btn-primary text-nowrap">
+                + Aşı Kaydı Ekle
+            </a>
         </div>
     </div>
+
+    <!-- Aşı tablosu -->
+    <div class="vaccine-table-card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 vaccine-table">
+                <thead>
+                    <tr>
+                        <th>Hayvan</th>
+                        <th>Aşı Adı</th>
+                        <th>Uygulama Tarihi</th>
+                        <th>Sonraki Doz</th>
+                        <th>Doz Durumu</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody id="vaccineTable">
+
+                    @foreach (var vaccine in Model)
+                    {
+                        <tr class="vaccine-item">
+                            <td>
+                                <div class="vaccine-pet">
+                                    @(vaccine.Pet?.Name ?? "Hayvan bilgisi yok")
+                                </div>
+                                <small class="text-muted">Hayvan No: @vaccine.PetId</small>
+                            </td>
+
+                            <td>
+                                <span class="vaccine-name">@vaccine.VaccineName</span>
+                            </td>
+
+                            <td class="text-nowrap">
+                                @vaccine.ApplicationDate.ToString("dd.MM.yyyy")
+                            </td>
+
+                            <td class="text-nowrap">
+                                @(vaccine.NextDoseDate?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")
+                            </td>
+
+                            <td>
+                                @if (!vaccine.NextDoseDate.HasValue)
+                                {
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary px-3 py-2">
+                                        Tarih yok
+                                    </span>
+                                }
+                                else if (vaccine.NextDoseDate.Value.Date < today)
+                                {
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2">
+                                        Tarihi geçti
+                                    </span>
+                                }
+                                else if (vaccine.NextDoseDate.Value.Date <= today.AddDays(30))
+                                {
+                                    <span class="badge rounded-pill bg-warning-subtle text-dark px-3 py-2">
+                                        Yaklaşıyor
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                                        Planlandı
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@vaccine.Id"
+                                       class="btn btn-outline-primary btn-sm vaccine-action">
+                                        Düzenle
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@vaccine.Id"
+                                       class="btn btn-outline-danger btn-sm vaccine-action">
+                                        Sil
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div style="font-size:45px;">💉</div>
+                                <h5 class="fw-bold mt-3">Henüz aşı kaydı bulunmuyor.</h5>
+                                <p class="text-muted mb-0">Yeni bir kayıt ekleyerek başlayabilirsiniz.</p>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="noVaccineResult" class="text-center py-5" style="display:none;">
+        <div style="font-size:45px;">🔎</div>
+        <h5 class="fw-bold mt-3">Aşı kaydı bulunamadı.</h5>
+        <p class="text-muted">Farklı bir arama kelimesi deneyin.</p>
+    </div>
+
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("vaccineSearch");
+            const noResult = document.getElementById("noVaccineResult");
+
+            if (!(searchInput instanceof HTMLInputElement) || !noResult) {
+                return;
+            }
+
+            searchInput.addEventListener("input", function () {
+                const search = searchInput.value.toLocaleLowerCase("tr-TR");
+                const rows = document.querySelectorAll(".vaccine-item");
+                let visibleCount = 0;
+
+                rows.forEach(function (row) {
+                    const text = row.textContent.toLocaleLowerCase("tr-TR");
+                    const match = text.includes(search);
+
+                    if (row instanceof HTMLElement) {
+                        row.style.display = match ? "" : "none";
+                    }
+
+                    if (match) {
+                        visibleCount++;
+                    }
+                });
+
+                noResult.style.display =
+                    visibleCount === 0 && rows.length > 0 ? "block" : "none";
+            });
+        });
+    </script>
+}

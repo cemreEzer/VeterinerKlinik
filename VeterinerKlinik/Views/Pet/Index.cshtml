@@ -4,54 +4,297 @@
     ViewData["Title"] = "Hayvanlar";
 }
 
-<div class="container py-3">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>🐾 Evcil Hayvan Yönetimi</h2>
-            <p class="text-muted mb-0">Evcil hayvan kayıtlarını görüntüleyin ve yönetin.</p>
+<style>
+    .pet-page {
+        color: #263b39;
+    }
+
+    .pet-header {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .pet-header::after {
+            content: "🐾";
+            position: absolute;
+            right: 35px;
+            bottom: -35px;
+            font-size: 145px;
+            opacity: .12;
+        }
+
+    .pet-stat {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .pet-stat-number {
+        font-size: 27px;
+        font-weight: 800;
+        color: #176b63;
+    }
+
+    .pet-card {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 18px;
+        overflow: hidden;
+        height: 100%;
+        transition: .2s ease;
+    }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(20, 70, 60, .10);
+        }
+
+    .pet-photo {
+        height: 165px;
+        width: 100%;
+        object-fit: cover;
+        background: #eaf4f1;
+    }
+
+    .pet-placeholder {
+        height: 165px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #eaf4f1, #d6ebe5);
+        font-size: 65px;
+    }
+
+    .pet-type {
+        display: inline-block;
+        background: #eaf4f1;
+        color: #176b63;
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .pet-detail {
+        color: #83918e;
+        font-size: 13px;
+    }
+
+        .pet-detail strong {
+            color: #344b47;
+            font-size: 14px;
+        }
+
+    .pet-search {
+        max-width: 360px;
+        width: 100%;
+    }
+
+    .pet-action {
+        border-radius: 9px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container-fluid py-4 pet-page">
+
+    <!-- Üst başlık -->
+    <div class="pet-header mb-4">
+        <div class="position-relative" style="z-index:1;">
+            <span class="text-white-50 fw-semibold">HASTA VE HAYVAN KAYITLARI</span>
+            <h2 class="fw-bold mt-2 mb-2">Evcil Hayvanlar</h2>
+            <p class="mb-0">Klinikte kayıtlı dostlarınızın bilgilerini kolayca görüntüleyin ve yönetin.</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary">+ Yeni Hayvan Ekle</a>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Adı</th>
-                            <th>Türü</th>
-                            <th>Irkı</th>
-                            <th>Doğum Tarihi</th>
-                            <th>Ağırlık (kg)</th>
-                            <th>İşlemler</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var pet in Model)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@pet.Name</td>
-                                <td>@pet.Species</td>
-                                <td>@pet.Breed</td>
-                                <td>@pet.BirthDate.ToShortDateString()</td>
-                                <td>@pet.Weight</td>
-                                <td>
-                                    <a asp-action="Edit" asp-route-id="@pet.Id"
-                                       class="btn btn-warning btn-sm">Düzenle</a>
-                                    <a asp-action="Delete" asp-route-id="@pet.Id"
-                                       class="btn btn-danger btn-sm">Sil</a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <!-- Özet ve yeni kayıt -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="pet-stat">
+                <div class="text-muted small fw-semibold">TOPLAM HAYVAN</div>
+                <div class="pet-stat-number">@Model.Count</div>
+                <div class="small text-muted">Kayıtlı hayvan profili</div>
             </div>
+        </div>
 
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted mt-3">Henüz evcil hayvan kaydı bulunmuyor.</p>
-            }
+        <div class="col-12 col-md-4">
+            <div class="pet-stat">
+                <div class="text-muted small fw-semibold">KAYIT DURUMU</div>
+                <div class="pet-stat-number">Aktif</div>
+                <div class="small text-muted">Hayvan kayıtları görüntülenebilir.</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="pet-stat d-flex flex-column justify-content-center">
+                <div class="text-muted small fw-semibold mb-2">YENİ KAYIT</div>
+                @if (User.IsInRole("Admin") || User.IsInRole("Member"))
+                {
+                    <a asp-action="Create" class="btn btn-primary pet-action">
+                        + Yeni Hayvan Ekle
+                    </a>
+                }
+            </div>
         </div>
     </div>
+
+    <!-- Arama alanı -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">Hayvan Profilleri</h4>
+            <p class="text-muted mb-0 small">Kayıtlı hayvanları arayabilir ve işlemlerini yönetebilirsiniz.</p>
+        </div>
+
+        <div class="pet-search">
+            <input type="text"
+                   id="petSearch"
+                   class="form-control form-control-lg"
+                   placeholder="Hayvan adı, türü veya ırkı ile ara..." />
+        </div>
+    </div>
+
+    <!-- Hayvan kartları -->
+    <div class="row g-4" id="petList">
+
+        @foreach (var pet in Model)
+        {
+            var age = DateTime.Today.Year - pet.BirthDate.Year;
+
+            if (pet.BirthDate.Date > DateTime.Today.AddYears(-age))
+            {
+                age--;
+            }
+
+            <div class="col-12 col-sm-6 col-xl-4 pet-item">
+                <div class="pet-card shadow-sm">
+
+                    @if (!string.IsNullOrWhiteSpace(pet.PhotoPath))
+                    {
+                        <img src="@pet.PhotoPath"
+                             class="pet-photo"
+                             alt="@pet.Name" />
+                    }
+                    else
+                    {
+                        <div class="pet-placeholder">
+                            🐾
+                        </div>
+                    }
+
+                    <div class="p-4">
+
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <h5 class="fw-bold mb-2">@pet.Name</h5>
+                                <span class="pet-type">@pet.Species</span>
+                            </div>
+                            <span class="text-muted small">#@pet.Id</span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="pet-detail">IRK</div>
+                                <strong>@(string.IsNullOrWhiteSpace(pet.Breed) ? "Belirtilmemiş" : pet.Breed)</strong>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="pet-detail">YAŞ</div>
+                                <strong>@(age >= 0 ? age + " yaşında" : "Belirtilmemiş")</strong>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="pet-detail">DOĞUM TARİHİ</div>
+                                <strong>@pet.BirthDate.ToString("dd.MM.yyyy")</strong>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="pet-detail">AĞIRLIK</div>
+                                <strong>@pet.Weight.ToString("N1") kg</strong>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            @if (User.IsInRole("Admin") || User.IsInRole("Member"))
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-outline-primary btn-sm pet-action flex-fill">
+                                    Düzenle
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-outline-danger btn-sm pet-action flex-fill">
+                                    Sil
+                                </a>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- Kayıt bulunamadı -->
+    <div id="noSearchResult" class="text-center py-5" style="display:none;">
+        <div style="font-size:45px;">🔎</div>
+        <h5 class="fw-bold mt-3">Hayvan bulunamadı</h5>
+        <p class="text-muted">Arama kelimenizi değiştirerek tekrar deneyin.</p>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div style="font-size:55px;">🐶</div>
+            <h5 class="fw-bold mt-3">Henüz hayvan kaydı bulunmuyor.</h5>
+            <p class="text-muted">İlk hayvan kaydınızı oluşturarak başlayabilirsiniz.</p>
+        </div>
+    }
+
 </div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("petSearch");
+            const noResult = document.getElementById("noSearchResult");
+
+            if (!(searchInput instanceof HTMLInputElement) || !noResult) {
+                return;
+            }
+
+            searchInput.addEventListener("input", function () {
+                const search = searchInput.value.toLocaleLowerCase("tr-TR");
+                const cards = document.querySelectorAll(".pet-item");
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+                    const text = card.textContent.toLocaleLowerCase("tr-TR");
+                    const match = text.includes(search);
+
+                    if (card instanceof HTMLElement) {
+                        card.style.display = match ? "" : "none";
+                    }
+
+                    if (match) {
+                        visibleCount++;
+                    }
+                });
+
+                noResult.style.display =
+                    visibleCount === 0 && cards.length > 0 ? "block" : "none";
+            });
+        });
+    </script>
+}
+
+}

@@ -2,68 +2,329 @@
 
 @{
     ViewData["Title"] = "Klinikler";
+    var clinics = Model.ToList();
 }
 
-<div class="container py-3">
+<style>
+    .clinic-page {
+        color: #263b39;
+    }
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2>🏥 Klinik Yönetimi</h2>
-            <p class="text-muted mb-0">Klinik bilgilerini görüntüleyin ve yönetin.</p>
-        </div>
+    .clinic-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+    }
 
-        <a asp-action="Create" class="btn btn-primary">
-            + Yeni Klinik Ekle
-        </a>
-    </div>
+    .clinic-stat {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+    }
 
-    <div class="card shadow-sm">
-        <div class="card-body">
+    .clinic-stat-number {
+        font-size: 30px;
+        font-weight: 800;
+        color: #176b63;
+    }
 
-            <div class="table-responsive">
-                <table class="table table-hover table-striped mb-0">
-                    <thead>
-                        <tr>
-                            <th>Klinik Adı</th>
-                            <th>Adres</th>
-                            <th>Telefon</th>
-                            <th>İşlemler</th>
-                        </tr>
-                    </thead>
+    .clinic-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 18px;
+        padding: 22px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
 
-                    <tbody>
-                        @foreach (var clinic in Model)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@clinic.Name</td>
-                                <td>@clinic.Address</td>
-                                <td>@clinic.Phone</td>
-                                <td>
-                                    <a asp-action="Edit"
-                                       asp-route-id="@clinic.Id"
-                                       class="btn btn-warning btn-sm">
-                                        Düzenle
-                                    </a>
+        .clinic-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(20, 70, 60, .09);
+        }
 
-                                    <a asp-action="Delete"
-                                       asp-route-id="@clinic.Id"
-                                       class="btn btn-danger btn-sm">
-                                        Sil
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    .clinic-icon {
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        background: #e9f5f1;
+        font-size: 26px;
+        flex-shrink: 0;
+    }
+
+    .clinic-address {
+        background: #f6f9f7;
+        border-radius: 11px;
+        padding: 13px;
+        min-height: 112px;
+        margin-bottom: 12px;
+        min-width: 0;
+    }
+
+    .clinic-address-text {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #344c47;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+    }
+
+    .clinic-info {
+        background: #f6f9f7;
+        border-radius: 11px;
+        padding: 13px;
+        min-width: 0;
+        min-height: 105px;
+        height: 100%;
+    }
+
+        .clinic-info .fw-semibold {
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+    .clinic-info-label {
+        color: #71817d;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .4px;
+        margin-bottom: 8px;
+    }
+
+    .clinic-card-actions {
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid #edf1ef;
+    }
+
+    .clinic-search {
+        max-width: 500px;
+    }
+</style>
+
+<div class="container-fluid py-4 clinic-page">
+
+    <!-- Başlık -->
+    <div class="clinic-hero mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="text-white-50 fw-semibold">VETERİNER KLİNİĞİ AĞI</span>
+                <h2 class="fw-bold mt-2 mb-2">Klinik Yönetimi</h2>
+                <p class="mb-0">
+                    Klinik bilgilerini, iletişim detaylarını ve çalışma saatlerini yönetin.
+                </p>
             </div>
 
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted mt-3">
-                    Henüz klinik kaydı bulunmuyor.
-                </p>
-            }
-
+            <div style="font-size:65px; opacity:.85;">🏥</div>
         </div>
     </div>
+
+    <!-- İstatistikler -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-md-4">
+            <div class="clinic-stat">
+                <div class="text-muted small fw-semibold">TOPLAM KLİNİK</div>
+                <div class="clinic-stat-number">@clinics.Count</div>
+                <div class="small text-muted">Sisteme kayıtlı klinikler</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="clinic-stat">
+                <div class="text-muted small fw-semibold">KAYITLI TELEFON</div>
+                <div class="clinic-stat-number">
+                    @clinics.Count(c => !string.IsNullOrWhiteSpace(c.Phone))
+                </div>
+                <div class="small text-muted">İletişim bilgisi bulunan klinikler</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="clinic-stat">
+                <div class="text-muted small fw-semibold">KAYITLI ADRES</div>
+                <div class="clinic-stat-number">
+                    @clinics.Count(c => !string.IsNullOrWhiteSpace(c.Address))
+                </div>
+                <div class="small text-muted">Adres bilgisi bulunan klinikler</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Arama ve ekleme -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Kliniklerimiz</h4>
+            <p class="text-muted small mb-0">
+                Kayıtlı klinikleri görüntüleyin ve düzenleyin.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 clinic-search w-100">
+            <input type="text"
+                   id="clinicSearch"
+                   class="form-control"
+                   placeholder="Klinik adı, adres veya telefon ara..." />
+
+            <a asp-action="Create" class="btn btn-primary text-nowrap">
+                + Yeni Klinik
+            </a>
+        </div>
+    </div>
+
+    <!-- Klinik kartları -->
+    <div class="row g-3" id="clinicList">
+
+        @foreach (var clinic in clinics)
+        {
+            <div class="col-12 col-md-6 col-xl-4 clinic-item">
+                <div class="clinic-card">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="clinic-icon">🏥</div>
+
+                        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                            Kayıtlı Klinik
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold mb-3">@clinic.Name</h5>
+
+                    <!-- Adres -->
+                    <div class="clinic-address"
+                         title="@clinic.Address">
+
+                        <div class="clinic-info-label">ADRES</div>
+
+                        <div class="clinic-address-text">
+                            @(string.IsNullOrWhiteSpace(clinic.Address)
+                                ? "Adres bilgisi girilmemiş."
+                                : clinic.Address)
+                        </div>
+
+                    </div>
+
+                    <!-- Telefon ve çalışma saatleri -->
+                    <div class="row g-2 mb-3">
+
+                        <div class="col-6">
+                            <div class="clinic-info">
+                                <div class="clinic-info-label">TELEFON</div>
+
+                                <div class="fw-semibold">
+                                    @(string.IsNullOrWhiteSpace(clinic.Phone)
+                                        ? "Belirtilmedi"
+                                        : clinic.Phone)
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="clinic-info">
+                                <div class="clinic-info-label">ÇALIŞMA SAATLERİ</div>
+
+                                <div class="fw-semibold">
+                                    @(string.IsNullOrWhiteSpace(clinic.WorkingHours)
+                                        ? "Belirtilmedi"
+                                        : clinic.WorkingHours)
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- İşlemler -->
+                    <div class="d-flex gap-2 clinic-card-actions">
+
+                        <a asp-action="Edit"
+                           asp-route-id="@clinic.Id"
+                           class="btn btn-outline-primary btn-sm flex-fill">
+                            Düzenle
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@clinic.Id"
+                           class="btn btn-outline-danger btn-sm flex-fill">
+                            Sil
+                        </a>
+
+                    </div>
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- Arama sonucu bulunamadığında -->
+    <div id="noClinicResult" class="text-center py-5" style="display:none;">
+        <div style="font-size:45px;">🔎</div>
+        <h5 class="fw-bold mt-3">Klinik bulunamadı.</h5>
+        <p class="text-muted">Farklı bir arama kelimesi deneyin.</p>
+    </div>
+
+    <!-- Hiç klinik yoksa -->
+    @if (!clinics.Any())
+    {
+        <div class="text-center py-5">
+            <div style="font-size:45px;">🏥</div>
+            <h5 class="fw-bold mt-3">Henüz klinik kaydı bulunmuyor.</h5>
+            <p class="text-muted">Yeni bir klinik ekleyerek başlayabilirsiniz.</p>
+        </div>
+    }
+
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const searchInput = document.getElementById("clinicSearch");
+            const noResult = document.getElementById("noClinicResult");
+
+            if (!(searchInput instanceof HTMLInputElement) || !noResult) {
+                return;
+            }
+
+            searchInput.addEventListener("input", function () {
+
+                const search = searchInput.value.toLocaleLowerCase("tr-TR");
+                const cards = document.querySelectorAll(".clinic-item");
+                let visibleCount = 0;
+
+                cards.forEach(function (card) {
+
+                    const text = card.textContent.toLocaleLowerCase("tr-TR");
+                    const match = text.includes(search);
+
+                    if (card instanceof HTMLElement) {
+                        card.style.display = match ? "" : "none";
+                    }
+
+                    if (match) {
+                        visibleCount++;
+                    }
+
+                });
+
+                noResult.style.display =
+                    visibleCount === 0 && cards.length > 0 ? "block" : "none";
+
+            });
+
+        });
+    </script>
+}
