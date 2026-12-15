@@ -97,6 +97,12 @@
                                             Onaylandı
                                         </span>
                                     }
+                                    else if (appointment.Status == "Tamamlandı")
+                                    {
+                                        <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                                            Tamamlandı
+                                        </span>
+                                    }
                                     else if (appointment.Status == "İptal Edildi")
                                     {
                                         <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2">
@@ -138,6 +144,17 @@
                                                     Reddet
                                                 </button>
                                             </form>
+                                        }
+
+                                        @if ((User.IsInRole("Admin") || User.IsInRole("Veterinarian")) &&
+                                             (appointment.Status == "Onaylandı" ||
+                                              appointment.Status == "Tamamlandı"))
+                                        {
+                                            <a asp-action="Note"
+                                               asp-route-id="@appointment.Id"
+                                               class="btn btn-outline-success btn-sm">
+                                                Muayene Notu
+                                            </a>
                                         }
 
                                         @if (User.IsInRole("Admin"))

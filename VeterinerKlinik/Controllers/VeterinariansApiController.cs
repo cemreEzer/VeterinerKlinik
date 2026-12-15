@@ -70,6 +70,7 @@ namespace VeterinerKlinik.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create(CreateVeterinarianDto dto)
         {
             var veterinarian = new Veterinarian

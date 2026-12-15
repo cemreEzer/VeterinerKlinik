@@ -201,7 +201,16 @@
                         </span>
                     </div>
 
-                    <h5 class="fw-bold mb-3">@clinic.Name</h5>
+                    <h5 class="fw-bold mb-2">@clinic.Name</h5>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                            🩺 @clinic.Services.Count hizmet
+                        </span>
+                        <span class="badge rounded-pill bg-success-subtle text-success px-3 py-2">
+                            👨‍⚕️ @clinic.Veterinarians.Count veteriner
+                        </span>
+                    </div>
 
                     <!-- Adres -->
                     <div class="clinic-address"

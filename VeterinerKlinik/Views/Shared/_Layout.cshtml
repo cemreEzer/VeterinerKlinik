@@ -1,4 +1,11 @@
 ﻿
+@functions {
+    string ActiveClass(string controller) =>
+        string.Equals(
+            ViewContext.RouteData.Values["controller"] as string,
+            controller,
+            StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -77,6 +84,16 @@
             align-items: center;
             justify-content: center;
             font-size: 1.1rem;
+        }
+
+        .user-role {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--clinic-muted);
+        }
+
+        .page-content > .alert {
+            border-radius: 12px;
         }
 
         .app-shell {
@@ -182,6 +199,27 @@
             outline-offset: 2px;
         }
 
+        .sidebar-toggle {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border: 1px solid #dce7e2;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--clinic-primary);
+            font-size: 1.2rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link.active {
+            background: var(--clinic-light);
+            color: var(--clinic-primary);
+            font-weight: 700;
+        }
+
         @@media (max-width: 768px) {
             .topbar {
                 padding: 0 16px;
@@ -192,17 +230,51 @@
                 display: none;
             }
 
+            .topbar {
+                gap: 8px;
+            }
+
+                .topbar > div {
+                    min-width: 0;
+                }
+
+            .user-info {
+                min-width: 0;
+            }
+
+                .user-info > div {
+                    min-width: 0;
+                }
+
+                .user-info span:first-child {
+                    display: block;
+                    max-width: 44vw;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
             .app-shell {
                 flex-direction: column;
             }
 
+            .sidebar-toggle {
+                display: inline-flex;
+            }
+
+            /* Mobilde menü varsayılan olarak gizli; hamburger ile açılır. */
             .sidebar {
+                display: none;
                 width: 100%;
                 min-width: 0;
                 padding: 12px;
                 border-right: none;
                 border-bottom: 1px solid #e8eeec;
             }
+
+                .sidebar.open {
+                    display: flex;
+                }
 
                 .sidebar nav {
                     display: flex;
@@ -239,12 +311,21 @@
 <body>
 
     <header class="topbar">
-        <div>
-            <a class="brand" asp-controller="Home" asp-action="Index">
-                🐾 VeterinerKlinik
-            </a>
-            <div class="topbar-subtitle">
-                Veteriner Klinik Yönetim Sistemi
+        <div class="d-flex align-items-center">
+            <button type="button"
+                    class="sidebar-toggle"
+                    id="sidebarToggle"
+                    aria-label="Menüyü aç veya kapat"
+                    aria-expanded="false">
+                ☰
+            </button>
+            <div>
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    🐾 VeterinerKlinik
+                </a>
+                <div class="topbar-subtitle">
+                    Veteriner Klinik Yönetim Sistemi
+                </div>
             </div>
         </div>
 
@@ -252,7 +333,23 @@
         {
             <div class="user-info">
                 <div class="user-avatar">👤</div>
-                <span>@User.Identity.Name</span>
+                <div class="d-flex flex-column">
+                    <span>@User.Identity.Name</span>
+                    <span class="user-role">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <text>Yönetici</text>
+                        }
+                        else if (User.IsInRole("Veterinarian"))
+                        {
+                            <text>Veteriner Hekim</text>
+                        }
+                        else if (User.IsInRole("Member"))
+                        {
+                            <text>Hayvan Sahibi</text>
+                        }
+                    </span>
+                </div>
             </div>
         }
         else
@@ -268,10 +365,10 @@
             <nav>
                 <div class="sidebar-heading">ANA MENÜ</div>
 
-                <a class="sidebar-link"
+                <a class="sidebar-link @ActiveClass("Home")"
                    asp-controller="Home" asp-action="Index">
                     <span class="sidebar-icon">🏠</span>
-                    Ana Sayfa
+                    @(User.Identity?.IsAuthenticated == true ? "Kontrol Paneli" : "Ana Sayfa")
                 </a>
 
                 @if (User.Identity?.IsAuthenticated == true)
@@ -280,60 +377,75 @@
                     {
                         <div class="sidebar-heading mt-3">YÖNETİM</div>
 
-                        <a class="sidebar-link" asp-controller="Admin" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Admin")" asp-controller="Admin" asp-action="Index">
                             <span class="sidebar-icon">📊</span>
                             Yönetim Paneli
                         </a>
 
-                        <a class="sidebar-link" asp-controller="Clinic" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Clinic")" asp-controller="Clinic" asp-action="Index">
                             <span class="sidebar-icon">🏥</span>
                             Klinikler
                         </a>
 
-                        <a class="sidebar-link" asp-controller="Veterinarian" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Veterinarian")" asp-controller="Veterinarian" asp-action="Index">
                             <span class="sidebar-icon">👨‍⚕️</span>
                             Veterinerler
                         </a>
 
-                        <a class="sidebar-link" asp-controller="Pet" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Pet")" asp-controller="Pet" asp-action="Index">
                             <span class="sidebar-icon">🐶</span>
                             Hayvan Yönetimi
                         </a>
 
-                        <a class="sidebar-link" asp-controller="VaccineRecord" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("VaccineRecord")" asp-controller="VaccineRecord" asp-action="Index">
                             <span class="sidebar-icon">💉</span>
                             Aşı Kayıtları
                         </a>
 
-                        <a class="sidebar-link" asp-controller="Service" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Service")" asp-controller="Service" asp-action="Index">
                             <span class="sidebar-icon">🩺</span>
                             Hizmetler
                         </a>
 
-                        <a class="sidebar-link" asp-controller="Appointment" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Appointment")" asp-controller="Appointment" asp-action="Index">
                             <span class="sidebar-icon">📅</span>
                             Randevular
+                        </a>
+
+                        <a class="sidebar-link @ActiveClass("Reports")" asp-controller="Reports" asp-action="Index">
+                            <span class="sidebar-icon">📈</span>
+                            Raporlar
                         </a>
                     }
                     else if (User.IsInRole("Member"))
                     {
                         <div class="sidebar-heading mt-3">HESABIM</div>
 
-                        <a class="sidebar-link" asp-controller="Pet" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Pet")" asp-controller="Pet" asp-action="Index">
                             <span class="sidebar-icon">🐶</span>
                             Hayvanlarım
                         </a>
 
-                        <a class="sidebar-link" asp-controller="Appointment" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("VaccineRecord")" asp-controller="VaccineRecord" asp-action="Index">
+                            <span class="sidebar-icon">💉</span>
+                            Aşı Kayıtlarım
+                        </a>
+
+                        <a class="sidebar-link @ActiveClass("Appointment")" asp-controller="Appointment" asp-action="Index">
                             <span class="sidebar-icon">📅</span>
                             Randevularım
+                        </a>
+
+                        <a class="sidebar-link" asp-controller="Appointment" asp-action="Create">
+                            <span class="sidebar-icon">➕</span>
+                            Yeni Randevu
                         </a>
                     }
                     else if (User.IsInRole("Veterinarian"))
                     {
                         <div class="sidebar-heading mt-3">VETERİNER İŞLEMLERİ</div>
 
-                        <a class="sidebar-link" asp-controller="Appointment" asp-action="Index">
+                        <a class="sidebar-link @ActiveClass("Appointment")" asp-controller="Appointment" asp-action="Index">
                             <span class="sidebar-icon">📅</span>
                             Randevularım
                         </a>
@@ -372,6 +484,30 @@
         <div class="main-area">
 
             <main role="main" class="page-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+                        <strong>✓</strong> @TempData["Success"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+                        <strong>!</strong> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-info alert-dismissible fade show shadow-sm border-0" role="alert">
+                        @TempData["Message"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+
                 @RenderBody()
             </main>
 
@@ -385,6 +521,22 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        (function () {
+            const toggle = document.getElementById("sidebarToggle");
+            const sidebar = document.querySelector(".sidebar");
+
+            if (!toggle || !sidebar) {
+                return;
+            }
+
+            toggle.addEventListener("click", function () {
+                const isOpen = sidebar.classList.toggle("open");
+                toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+            });
+        })();
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 

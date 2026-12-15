@@ -4,34 +4,57 @@
     ViewData["Title"] = "Hizmeti Sil";
 }
 
-<h1>Hizmeti Sil</h1>
+<div class="container-fluid py-4 delete-page">
 
-<h3>Bu hizmeti silmek istediğinize emin misiniz?</h3>
+    <div class="delete-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:44px;">🗑️</div>
+            <div>
+                <span class="text-white-50 fw-semibold">HİZMET YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Hizmet Kaydını Sil</h2>
+                <p class="mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+        </div>
+    </div>
 
-<hr />
+    <div class="delete-card">
 
-<div>
-    <dl class="row">
-        <dt class="col-sm-3">Hizmet Adı</dt>
-        <dd class="col-sm-9">@Model.Name</dd>
+        <div class="alert alert-warning border-0 rounded-3 mb-4">
+            <strong>@Model.Name</strong> hizmetini silmek istediğinizden emin misiniz?
+            Hizmete bağlı randevu kayıtları varsa silme işlemi engellenir; bu durumda hizmeti
+            pasif duruma alabilirsiniz.
+        </div>
 
-        <dt class="col-sm-3">Açıklama</dt>
-        <dd class="col-sm-9">@Model.Description</dd>
+        <div class="mb-4">
+            <div class="delete-row">
+                <span class="delete-label">Hizmet Adı</span>
+                <span class="delete-value">@Model.Name</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Açıklama</span>
+                <span class="delete-value">@Model.Description</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Süre</span>
+                <span class="delete-value">@Model.DurationMinutes dakika</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Ücret</span>
+                <span class="delete-value">@Model.Price.ToString("N2") ₺</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Durum</span>
+                <span class="delete-value">@(Model.IsActive ? "Aktif" : "Pasif")</span>
+            </div>
+        </div>
 
-        <dt class="col-sm-3">Süre</dt>
-        <dd class="col-sm-9">@Model.DurationMinutes dakika</dd>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
 
-        <dt class="col-sm-3">Ücret</dt>
-        <dd class="col-sm-9">@Model.Price.ToString("C2")</dd>
-
-        <dt class="col-sm-3">Durum</dt>
-        <dd class="col-sm-9">@(Model.IsActive ? "Aktif" : "Pasif")</dd>
-    </dl>
-
-    <form asp-action="Delete" method="post">
-        <input type="hidden" asp-for="Id" />
-
-        <button type="submit" class="btn btn-danger">Evet, Sil</button>
-        <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
-    </form>
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">Vazgeç</a>
+                <button type="submit" class="btn btn-danger px-4">Evet, Sil</button>
+            </div>
+        </form>
+    </div>
 </div>

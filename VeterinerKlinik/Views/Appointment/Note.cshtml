@@ -1,0 +1,108 @@
+@model VeterinerKlinik.Models.Appointment
+
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<style>
+    .note-page {
+        max-width: 820px;
+        margin: auto;
+        color: #263b39;
+    }
+
+    .note-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        color: white;
+        padding: 28px;
+        border-radius: 18px;
+    }
+
+    .note-card {
+        background: white;
+        border: 1px solid #e9efec;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(20, 70, 60, .05);
+    }
+
+    .note-summary {
+        background: #f2f8f5;
+        border-radius: 12px;
+        padding: 16px;
+    }
+</style>
+
+<div class="container-fluid py-4 note-page">
+
+    <div class="note-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:46px;">📝</div>
+            <div>
+                <span class="text-white-50 fw-semibold">RANDEVU #@Model.Id</span>
+                <h2 class="fw-bold mb-1 mt-1">Muayene Notu</h2>
+                <p class="mb-0">Onaylanan randevu için muayene notunu girin.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="note-card">
+
+        <div class="note-summary mb-4">
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Hayvan</div>
+                    <strong>@Model.Pet?.Name</strong>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Veteriner</div>
+                    <strong>@Model.Veterinarian?.FirstName @Model.Veterinarian?.LastName</strong>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Hizmet</div>
+                    <strong>@Model.Service?.Name</strong>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="small text-muted">Tarih / Saat</div>
+                    <strong>@Model.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</strong>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Note" asp-route-id="@Model.Id" method="post">
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger d-none"></div>
+
+            <div class="mb-3">
+                <label for="examinationNote" class="form-label fw-semibold">Muayene Notu</label>
+                <textarea id="examinationNote"
+                          name="examinationNote"
+                          class="form-control"
+                          rows="6"
+                          maxlength="2000"
+                          placeholder="Muayene bulguları, uygulanan tedavi ve öneriler...">@Model.ExaminationNote</textarea>
+            </div>
+
+            @if (Model.Status == "Onaylandı")
+            {
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox"
+                           id="markCompleted" name="markCompleted" value="true" />
+                    <label class="form-check-label" for="markCompleted">
+                        Randevuyu <strong>Tamamlandı</strong> olarak işaretle
+                    </label>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted small">Bu randevu tamamlanmış olarak işaretlenmiş.</p>
+            }
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">Geri Dön</a>
+                <button type="submit" class="btn btn-success px-4">✓ Notu Kaydet</button>
+            </div>
+
+        </form>
+    </div>
+</div>

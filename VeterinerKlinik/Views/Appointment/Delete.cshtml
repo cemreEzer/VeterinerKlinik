@@ -1,23 +1,70 @@
 ﻿@model VeterinerKlinik.Models.Appointment
 
-<h2>Randevu Sil</h2>
+@{
+    ViewData["Title"] = "Randevu Sil";
+}
 
-<h4>Bu randevuyu silmek istediğinize emin misiniz?</h4>
+<div class="container-fluid py-4 delete-page">
 
-<div class="card p-3 mb-3">
-    <p><strong>Hayvan:</strong> @Model.Pet?.Name</p>
-    <p><strong>Veteriner:</strong> @Model.Veterinarian?.FirstName @Model.Veterinarian?.LastName</p>
-    <p><strong>Hizmet:</strong> @Model.Service?.Name</p>
-    <p><strong>Tarih ve Saat:</strong> @Model.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</p>
-    <p><strong>Süre:</strong> @Model.DurationMinutes dakika</p>
-    <p><strong>Ücret:</strong> @Model.Price.ToString("N2") ₺</p>
-    <p><strong>Durum:</strong> @Model.Status</p>
-    <p><strong>Muayene Notu:</strong> @Model.ExaminationNote</p>
+    <div class="delete-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:44px;">🗑️</div>
+            <div>
+                <span class="text-white-50 fw-semibold">RANDEVU YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Randevuyu Sil</h2>
+                <p class="mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="delete-card">
+
+        <div class="alert alert-warning border-0 rounded-3 mb-4">
+            <strong>#@Model.Id</strong> numaralı randevuyu silmek istediğinizden emin misiniz?
+        </div>
+
+        <div class="mb-4">
+            <div class="delete-row">
+                <span class="delete-label">Hayvan</span>
+                <span class="delete-value">@Model.Pet?.Name</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Veteriner</span>
+                <span class="delete-value">@Model.Veterinarian?.FirstName @Model.Veterinarian?.LastName</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Hizmet</span>
+                <span class="delete-value">@Model.Service?.Name</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Tarih ve Saat</span>
+                <span class="delete-value">@Model.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Süre</span>
+                <span class="delete-value">@Model.DurationMinutes dakika</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Ücret</span>
+                <span class="delete-value">@Model.Price.ToString("N2") ₺</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Durum</span>
+                <span class="delete-value">@Model.Status</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Muayene Notu</span>
+                <span class="delete-value">@(string.IsNullOrWhiteSpace(Model.ExaminationNote) ? "—" : Model.ExaminationNote)</span>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">Vazgeç</a>
+                <button type="submit" class="btn btn-danger px-4">Evet, Sil</button>
+            </div>
+        </form>
+    </div>
 </div>
-
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-
-    <button type="submit" class="btn btn-danger">Evet, Sil</button>
-    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
-</form>

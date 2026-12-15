@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,10 @@ namespace VeterinerKlinik.Controllers
 
         public IActionResult Index()
         {
-            var services = _context.Services.ToList();
+            var services = _context.Services
+                .Include(s => s.Clinic)
+                .OrderBy(s => s.Name)
+                .ToList();
 
             return View(services);
         }
@@ -38,6 +42,7 @@ namespace VeterinerKlinik.Controllers
                 _context.Services.Add(service);
                 _context.SaveChanges();
 
+                TempData["Success"] = "Hizmet kaydı oluşturuldu.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -86,6 +91,7 @@ namespace VeterinerKlinik.Controllers
 
                 _context.SaveChanges();
 
+                TempData["Success"] = "Hizmet bilgileri güncellendi.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -116,8 +122,18 @@ namespace VeterinerKlinik.Controllers
                 return NotFound();
             }
 
-            _context.Services.Remove(service);
-            _context.SaveChanges();
+            try
+            {
+                _context.Services.Remove(service);
+                _context.SaveChanges();
+
+                TempData["Success"] = "Hizmet kaydı silindi.";
+            }
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+            {
+                TempData["Error"] = "Bu hizmete bağlı randevu kayıtları bulunduğu için silinemiyor. " +
+                                    "Bunun yerine hizmeti pasif duruma alabilirsiniz.";
+            }
 
             return RedirectToAction(nameof(Index));
         }

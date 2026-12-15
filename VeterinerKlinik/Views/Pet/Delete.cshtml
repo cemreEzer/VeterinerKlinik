@@ -4,34 +4,56 @@
     ViewData["Title"] = "Hayvan Sil";
 }
 
-<h1>Hayvan Sil</h1>
+<div class="container-fluid py-4 delete-page">
 
-<h4>Bu hayvanı silmek istediğinizden emin misiniz?</h4>
+    <div class="delete-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:44px;">🗑️</div>
+            <div>
+                <span class="text-white-50 fw-semibold">HAYVAN YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Hayvan Kaydını Sil</h2>
+                <p class="mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+        </div>
+    </div>
 
-<hr />
+    <div class="delete-card">
 
-<div>
-    <dl class="row">
-        <dt class="col-sm-3">Hayvanın Adı</dt>
-        <dd class="col-sm-9">@Model.Name</dd>
+        <div class="alert alert-warning border-0 rounded-3 mb-4">
+            <strong>@Model.Name</strong> adlı hayvanı silmek istediğinizden emin misiniz?
+            Hayvana bağlı randevu veya aşı kayıtları varsa silme işlemi engellenir.
+        </div>
 
-        <dt class="col-sm-3">Türü</dt>
-        <dd class="col-sm-9">@Model.Species</dd>
+        <div class="mb-4">
+            <div class="delete-row">
+                <span class="delete-label">Hayvan Adı</span>
+                <span class="delete-value">@Model.Name</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Türü</span>
+                <span class="delete-value">@Model.Species</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Irkı</span>
+                <span class="delete-value">@(string.IsNullOrWhiteSpace(Model.Breed) ? "Belirtilmemiş" : Model.Breed)</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Doğum Tarihi</span>
+                <span class="delete-value">@Model.BirthDate.ToString("dd.MM.yyyy")</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Ağırlık</span>
+                <span class="delete-value">@Model.Weight.ToString("N2") kg</span>
+            </div>
+        </div>
 
-        <dt class="col-sm-3">Irkı</dt>
-        <dd class="col-sm-9">@Model.Breed</dd>
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
 
-        <dt class="col-sm-3">Doğum Tarihi</dt>
-        <dd class="col-sm-9">@Model.BirthDate.ToShortDateString()</dd>
-
-        <dt class="col-sm-3">Ağırlık (kg)</dt>
-        <dd class="col-sm-9">@Model.Weight</dd>
-    </dl>
-
-    <form asp-action="Delete" method="post">
-        <input type="hidden" asp-for="Id" />
-
-        <button type="submit" class="btn btn-danger">Sil</button>
-        <a asp-action="Index" class="btn btn-secondary">İptal</a>
-    </form>
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">Vazgeç</a>
+                <button type="submit" class="btn btn-danger px-4">Evet, Sil</button>
+            </div>
+        </form>
+    </div>
 </div>

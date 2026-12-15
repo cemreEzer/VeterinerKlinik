@@ -1,11 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
-using Microsoft.AspNetCore.Authorization;
 
 namespace VeterinerKlinik.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Member")]
     public class VaccineRecordController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -15,22 +17,37 @@ namespace VeterinerKlinik.Controllers
             _context = context;
         }
 
-
+        // Admin tüm aşı kayıtlarını, üye yalnızca kendi hayvanlarının kayıtlarını görür.
         public IActionResult Index()
         {
-            var vaccineRecords = _context.VaccineRecords
+            IQueryable<VaccineRecord> query = _context.VaccineRecords
+                .Include(v => v.Pet);
+
+            if (!User.IsInRole("Admin"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                query = query.Where(v => v.Pet != null && v.Pet.OwnerId == userId);
+            }
+
+            var vaccineRecords = query
+                .OrderBy(v => v.Pet!.Name)
+                .ThenBy(v => v.ApplicationDate)
                 .ToList();
 
             return View(vaccineRecords);
         }
+
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
-            ViewBag.Pets = _context.Pets.ToList();
+            ViewBag.Pets = _context.Pets.OrderBy(p => p.Name).ToList();
 
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create(VaccineRecord vaccineRecord)
         {
             if (ModelState.IsValid)
@@ -38,13 +55,16 @@ namespace VeterinerKlinik.Controllers
                 _context.VaccineRecords.Add(vaccineRecord);
                 _context.SaveChanges();
 
+                TempData["Success"] = "Aşı kaydı oluşturuldu.";
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Pets = _context.Pets.ToList();
+            ViewBag.Pets = _context.Pets.OrderBy(p => p.Name).ToList();
 
             return View(vaccineRecord);
         }
+
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id)
         {
             var vaccineRecord = _context.VaccineRecords.Find(id);
@@ -54,12 +74,14 @@ namespace VeterinerKlinik.Controllers
                 return NotFound();
             }
 
-            ViewBag.Pets = _context.Pets.ToList();
+            ViewBag.Pets = _context.Pets.OrderBy(p => p.Name).ToList();
 
             return View(vaccineRecord);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult Edit(int id, VaccineRecord vaccineRecord)
         {
             if (id != vaccineRecord.Id)
@@ -83,16 +105,21 @@ namespace VeterinerKlinik.Controllers
 
                 _context.SaveChanges();
 
+                TempData["Success"] = "Aşı kaydı güncellendi.";
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.Pets = _context.Pets.ToList();
+            ViewBag.Pets = _context.Pets.OrderBy(p => p.Name).ToList();
 
             return View(vaccineRecord);
         }
+
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
-            var vaccineRecord = _context.VaccineRecords.Find(id);
+            var vaccineRecord = _context.VaccineRecords
+                .Include(v => v.Pet)
+                .FirstOrDefault(v => v.Id == id);
 
             if (vaccineRecord == null)
             {
@@ -104,6 +131,7 @@ namespace VeterinerKlinik.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             var vaccineRecord = _context.VaccineRecords.Find(id);
@@ -116,9 +144,8 @@ namespace VeterinerKlinik.Controllers
             _context.VaccineRecords.Remove(vaccineRecord);
             _context.SaveChanges();
 
+            TempData["Success"] = "Aşı kaydı silindi.";
             return RedirectToAction(nameof(Index));
         }
-
-
     }
 }

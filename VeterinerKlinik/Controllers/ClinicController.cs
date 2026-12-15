@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -18,7 +19,12 @@ namespace VeterinerKlinik.Controllers
 
         public IActionResult Index()
         {
-            var clinics = _context.Clinics.ToList();
+            var clinics = _context.Clinics
+                .Include(c => c.Services)
+                .Include(c => c.Veterinarians)
+                .OrderBy(c => c.Name)
+                .ToList();
+
             return View(clinics);
         }
 
@@ -36,6 +42,7 @@ namespace VeterinerKlinik.Controllers
                 _context.Clinics.Add(clinic);
                 _context.SaveChanges();
 
+                TempData["Success"] = "Klinik kaydı oluşturuldu.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -78,8 +85,17 @@ namespace VeterinerKlinik.Controllers
                 return NotFound();
             }
 
-            _context.Clinics.Remove(clinic);
-            _context.SaveChanges();
+            try
+            {
+                _context.Clinics.Remove(clinic);
+                _context.SaveChanges();
+
+                TempData["Success"] = "Klinik kaydı silindi.";
+            }
+            catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+            {
+                TempData["Error"] = "Bu kliniğe bağlı veteriner veya hizmet kayıtları bulunduğu için silinemiyor.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -110,6 +126,7 @@ namespace VeterinerKlinik.Controllers
 
                 _context.SaveChanges();
 
+                TempData["Success"] = "Klinik bilgileri güncellendi.";
                 return RedirectToAction(nameof(Index));
             }
 

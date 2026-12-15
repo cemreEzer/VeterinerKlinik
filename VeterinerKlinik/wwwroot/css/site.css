@@ -1,3 +1,11 @@
+:root {
+    --clinic-primary: #176b63;
+    --clinic-dark: #124e49;
+    --clinic-light: #eaf4f1;
+    --clinic-bg: #f5f8f7;
+    --clinic-text: #263b39;
+    --clinic-muted: #83918e;
+}
 
 html {
     font-size: 16px;
@@ -7,31 +15,50 @@ html {
 
 body {
     margin: 0;
-    margin-bottom: 60px;
-    background-color: #f4f8fa;
-    color: #263746;
-    font-family: "Segoe UI", sans-serif;
+    background-color: var(--clinic-bg);
+    color: var(--clinic-text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
-/* Genel başlıklar */
+/* Başlıklar */
+h1, h2, h3, h4, h5 {
+    color: #1f3a36;
+    font-weight: 700;
+}
+
 h1, h2, h3, h4 {
-    color: #176B87;
-    font-weight: 650;
     margin-bottom: 20px;
 }
 
-/* Yönetim kartları */
-.card {
-    border: none;
-    border-radius: 14px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Renkli hero başlıklarında koyu h2 rengini ez: okunabilirlik */
+.dash-hero h1, .dash-hero h2,
+.admin-hero h1, .admin-hero h2,
+.pet-header h1, .pet-header h2,
+.clinic-hero h1, .clinic-hero h2,
+.service-hero h1, .service-hero h2,
+.vet-hero h1, .vet-hero h2,
+.vaccine-hero h1, .vaccine-hero h2,
+.report-hero h1, .report-hero h2,
+.appointment-form-hero h1, .appointment-form-hero h2,
+.note-hero h1, .note-hero h2,
+.delete-hero h1, .delete-hero h2 {
+    color: #fff;
 }
 
-    .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 7px 18px rgba(0, 0, 0, 0.10);
-    }
+a {
+    color: var(--clinic-primary);
+}
+
+a:hover {
+    color: var(--clinic-dark);
+}
+
+/* Kartlar */
+.card {
+    border: 1px solid #e9efec;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(20, 70, 60, 0.05);
+}
 
 .card-body {
     padding: 22px;
@@ -39,41 +66,41 @@ h1, h2, h3, h4 {
 
 /* Tablolar */
 .table {
-    background-color: white;
-    border-radius: 10px;
-    overflow: hidden;
     vertical-align: middle;
+    margin-bottom: 0;
 }
 
-    .table thead th {
-        background-color: #176B87;
-        color: white;
-        font-weight: 600;
-        padding: 14px;
-        white-space: nowrap;
-    }
+.table thead th {
+    background-color: #f3f7f5;
+    color: #60736f;
+    font-weight: 600;
+    padding: 14px;
+    white-space: nowrap;
+    border-bottom: 1px solid #e3ece8;
+}
 
-    .table tbody td {
-        padding: 12px;
-    }
+.table tbody td {
+    padding: 13px 14px;
+    border-color: #eef3f1;
+}
 
-    .table tbody tr:hover {
-        background-color: #edf7f8;
-    }
+.table-hover tbody tr:hover {
+    background-color: #f7fbf9;
+}
 
 /* Formlar */
 .form-control,
 .form-select {
     border: 1px solid #d5e0e5;
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 10px 12px;
 }
 
-    .form-control:focus,
-    .form-select:focus {
-        border-color: #208F9A;
-        box-shadow: 0 0 0 0.2rem rgba(32, 143, 154, 0.15);
-    }
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--clinic-primary);
+    box-shadow: 0 0 0 0.2rem rgba(23, 107, 99, 0.15);
+}
 
 .form-label {
     color: #34495e;
@@ -81,33 +108,115 @@ h1, h2, h3, h4 {
     margin-bottom: 7px;
 }
 
-/* Butonlar */
+/* Butonlar - petrol yeşili kurumsal palet */
 .btn {
-    border-radius: 8px;
+    border-radius: 9px;
     padding: 8px 16px;
-    font-weight: 500;
-    transition: all 0.2s ease;
+    font-weight: 600;
 }
 
-.btn-primary,
+.btn-primary {
+    --bs-btn-bg: #176b63;
+    --bs-btn-border-color: #176b63;
+    --bs-btn-hover-bg: #124e49;
+    --bs-btn-hover-border-color: #124e49;
+    --bs-btn-active-bg: #124e49;
+    --bs-btn-active-border-color: #124e49;
+    --bs-btn-disabled-bg: #176b63;
+    --bs-btn-disabled-border-color: #176b63;
+}
+
 .btn-success {
-    background-color: #176B87;
-    border-color: #176B87;
+    --bs-btn-bg: #1f8a70;
+    --bs-btn-border-color: #1f8a70;
+    --bs-btn-hover-bg: #176b5a;
+    --bs-btn-hover-border-color: #176b5a;
+    --bs-btn-active-bg: #176b5a;
+    --bs-btn-active-border-color: #176b5a;
+    --bs-btn-disabled-bg: #1f8a70;
+    --bs-btn-disabled-border-color: #1f8a70;
 }
 
-    .btn-primary:hover,
-    .btn-success:hover {
-        background-color: #12556d;
-        border-color: #12556d;
-    }
-
-/* Form ve içerik alanları */
-form {
-    max-width: 850px;
+.btn-outline-primary {
+    --bs-btn-color: #176b63;
+    --bs-btn-border-color: #176b63;
+    --bs-btn-hover-bg: #176b63;
+    --bs-btn-hover-border-color: #176b63;
+    --bs-btn-active-bg: #124e49;
+    --bs-btn-active-border-color: #124e49;
 }
 
-.container {
-    max-width: 1200px;
+.btn-outline-success {
+    --bs-btn-color: #1f8a70;
+    --bs-btn-border-color: #1f8a70;
+    --bs-btn-hover-bg: #1f8a70;
+    --bs-btn-hover-border-color: #1f8a70;
+}
+
+.text-primary {
+    color: #176b63 !important;
+}
+
+.alert {
+    border-radius: 12px;
+}
+
+/* Boş doğrulama özeti kutularının görünmesini engelle */
+.validation-summary-valid {
+    display: none;
+}
+
+.alert:has(> .validation-summary-valid) {
+    display: none;
+}
+
+/* Silme onay sayfaları */
+.delete-page {
+    max-width: 760px;
+    margin: auto;
+}
+
+.delete-hero {
+    background: linear-gradient(120deg, #7a1f1f, #c34d4d);
+    color: #fff;
+    border-radius: 18px;
+    padding: 26px 28px;
+}
+
+.delete-card {
+    background: #fff;
+    border: 1px solid #edf1ef;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(20, 70, 60, .05);
+}
+
+.delete-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eef3f1;
+}
+
+.delete-row:last-child {
+    border-bottom: none;
+}
+
+.delete-row .delete-label {
+    color: #83918e;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.delete-row .delete-value {
+    color: #263b39;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
 }
 
 /* Alt bilgi */
@@ -128,5 +237,9 @@ footer {
 
     .btn {
         padding: 7px 11px;
+    }
+
+    .page-content {
+        padding: 16px 12px;
     }
 }

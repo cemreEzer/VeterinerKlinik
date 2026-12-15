@@ -1,50 +1,337 @@
 ﻿@{
-    ViewData["Title"] = "Admin Paneli";
+    ViewData["Title"] = "Yönetim Paneli";
+    var recentAppointments = ViewBag.RecentAppointments as List<VeterinerKlinik.Models.Appointment>
+        ?? new List<VeterinerKlinik.Models.Appointment>();
 }
 
-<div class="container mt-4">
-    <h2 class="mb-2">Yönetim Paneli</h2>
-    <p class="text-muted mb-4">Veteriner kliniği genel durum özeti</p>
+<style>
+    .admin-hero {
+        background: linear-gradient(120deg, #124e49, #23877b);
+        border-radius: 20px;
+        padding: 32px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .admin-hero::after {
+            content: "📊";
+            position: absolute;
+            right: 38px;
+            bottom: -28px;
+            font-size: 140px;
+            opacity: .12;
+        }
+
+    .stat-tile {
+        background: white;
+        border: 1px solid #edf1ef;
+        border-radius: 16px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .stat-tile-value {
+        font-size: 30px;
+        font-weight: 800;
+        color: #176b63;
+        line-height: 1.1;
+    }
+
+    .stat-tile-label {
+        color: #83918e;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+
+    .stat-tile-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        background: #eaf4f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .quick-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        border: 1px solid #e9efec;
+        border-radius: 12px;
+        text-decoration: none;
+        color: #263b39;
+        font-weight: 600;
+        background: white;
+        transition: .18s ease;
+    }
+
+        .quick-link:hover {
+            border-color: #b9dcd3;
+            background: #f5fbf8;
+            color: #124e49;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="admin-hero mb-4">
+        <div class="position-relative" style="z-index:1;">
+            <span class="text-white-50 fw-semibold">YÖNETİM PANELİ</span>
+            <h2 class="fw-bold mt-2 mb-2">Klinik Genel Durumu</h2>
+            <p class="mb-0">Randevu, hasta ve veteriner kayıtlarının özetini buradan takip edin.</p>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">🏥</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.ClinicCount</div>
+                    <div class="stat-tile-label">Klinik</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">👨‍⚕️</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.VeterinarianCount</div>
+                    <div class="stat-tile-label">Veteriner</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">🐾</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.PetCount</div>
+                    <div class="stat-tile-label">Hayvan</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">🩺</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.ServiceCount</div>
+                    <div class="stat-tile-label">Hizmet</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">📅</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.AppointmentCount</div>
+                    <div class="stat-tile-label">Toplam Randevu</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">⏳</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.PendingCount</div>
+                    <div class="stat-tile-label">Onay Bekleyen</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">🗓️</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.TodayCount</div>
+                    <div class="stat-tile-label">Bugünkü Randevu</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-tile d-flex align-items-center gap-3">
+                <div class="stat-tile-icon">💉</div>
+                <div>
+                    <div class="stat-tile-value">@ViewBag.UpcomingVaccineCount</div>
+                    <div class="stat-tile-label">Yaklaşan Aşı (7 gün)</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 
     <div class="row g-4">
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 p-3">
-                <h5>🏥 Klinikler</h5>
-                <h2 class="text-primary">@ViewBag.ClinicCount</h2>
-                <span class="text-muted">Kayıtlı klinik</span>
+        <div class="col-12 col-xl-7">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">Son İşlemler</h5>
+                            <small class="text-muted">En güncel altı randevu kaydı</small>
+                        </div>
+                        <a asp-controller="Appointment" asp-action="Index"
+                           class="btn btn-outline-primary btn-sm">
+                            Tümünü Gör
+                        </a>
+                    </div>
+
+                    @if (recentAppointments.Count == 0)
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <div style="font-size:40px;">📅</div>
+                            <p class="mb-0 mt-2">Henüz randevu kaydı bulunmuyor.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Hayvan</th>
+                                        <th>Veteriner</th>
+                                        <th>Hizmet</th>
+                                        <th>Tarih</th>
+                                        <th>Durum</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appointment in recentAppointments)
+                                    {
+                                        <tr>
+                                            <td class="fw-semibold">@appointment.Pet?.Name</td>
+                                            <td>@appointment.Veterinarian?.FirstName @appointment.Veterinarian?.LastName</td>
+                                            <td>@appointment.Service?.Name</td>
+                                            <td class="text-nowrap">@appointment.AppointmentDateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td>
+                                                @if (appointment.Status == "Onaylandı")
+                                                {
+                                                    <span class="badge rounded-pill bg-success-subtle text-success">Onaylandı</span>
+                                                }
+                                                else if (appointment.Status == "Tamamlandı")
+                                                {
+                                                    <span class="badge rounded-pill bg-primary-subtle text-primary">Tamamlandı</span>
+                                                }
+                                                else if (appointment.Status == "İptal Edildi")
+                                                {
+                                                    <span class="badge rounded-pill bg-danger-subtle text-danger">İptal Edildi</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge rounded-pill bg-warning-subtle text-dark">Bekliyor</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 p-3">
-                <h5>👨‍⚕️ Veterinerler</h5>
-                <h2 class="text-success">@ViewBag.VeterinarianCount</h2>
-                <span class="text-muted">Kayıtlı veteriner</span>
+        <div class="col-12 col-xl-5">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-1">Hızlı İşlemler</h5>
+                    <small class="text-muted d-block mb-3">Sık kullanılan yönetim ekranları</small>
+
+                    <div class="d-flex flex-column gap-2">
+                        <a class="quick-link" asp-controller="Appointment" asp-action="Create">
+                            <span class="stat-tile-icon">➕</span> Yeni Randevu Oluştur
+                        </a>
+                        <a class="quick-link" asp-controller="Veterinarian" asp-action="Create">
+                            <span class="stat-tile-icon">👨‍⚕️</span> Veteriner Ekle
+                        </a>
+                        <a class="quick-link" asp-controller="Clinic" asp-action="Index">
+                            <span class="stat-tile-icon">🏥</span> Klinikleri Yönet
+                        </a>
+                        <a class="quick-link" asp-controller="Service" asp-action="Index">
+                            <span class="stat-tile-icon">🩺</span> Hizmetleri Yönet
+                        </a>
+                        <a class="quick-link" asp-controller="VaccineRecord" asp-action="Index">
+                            <span class="stat-tile-icon">💉</span> Aşı Kayıtları
+                        </a>
+                        <a class="quick-link" asp-controller="Pet" asp-action="Index">
+                            <span class="stat-tile-icon">🐶</span> Hayvan Kayıtları
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card shadow-sm border-0 p-3">
-                <h5>🐾 Hayvanlar</h5>
-                <h2 class="text-info">@ViewBag.PetCount</h2>
-                <span class="text-muted">Kayıtlı hayvan</span>
-            </div>
-        </div>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">Yaklaşan Aşılar</h5>
+                            <small class="text-muted">Önümüzdeki 30 gün içindeki aşı dozları</small>
+                        </div>
+                        <a asp-controller="VaccineRecord" asp-action="Index"
+                           class="btn btn-outline-primary btn-sm">Tümünü Gör</a>
+                    </div>
 
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0 p-3">
-                <h5>💊 Hizmetler</h5>
-                <h2 class="text-warning">@ViewBag.ServiceCount</h2>
-                <span class="text-muted">Tanımlı hizmet</span>
-            </div>
-        </div>
+                    @{
+                        var upcomingVaccines = ViewBag.UpcomingVaccines
+                            as List<VeterinerKlinik.Models.VaccineRecord>
+                            ?? new List<VeterinerKlinik.Models.VaccineRecord>();
+                    }
 
-        <div class="col-md-6">
-            <div class="card shadow-sm border-0 p-3">
-                <h5>📅 Randevular</h5>
-                <h2 class="text-danger">@ViewBag.AppointmentCount</h2>
-                <span class="text-muted">Toplam randevu</span>
+                    @if (upcomingVaccines.Count == 0)
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <div style="font-size:40px;">💉</div>
+                            <p class="mb-0 mt-2">Yaklaşan aşı dozu bulunmuyor.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Hayvan</th>
+                                        <th>Aşı</th>
+                                        <th>Sonraki Doz</th>
+                                        <th>Kalan Gün</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var vaccine in upcomingVaccines)
+                                    {
+                                        var daysLeft = (vaccine.NextDoseDate!.Value.Date - DateTime.Today).Days;
+                                        <tr>
+                                            <td class="fw-semibold">@vaccine.Pet?.Name</td>
+                                            <td>@vaccine.VaccineName</td>
+                                            <td class="text-nowrap">@vaccine.NextDoseDate.Value.ToString("dd.MM.yyyy")</td>
+                                            <td>
+                                                <span class="badge rounded-pill @(daysLeft <= 7 ? "bg-warning-subtle text-dark" : "bg-success-subtle text-success")">
+                                                    @daysLeft gün
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
 

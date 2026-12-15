@@ -4,9 +4,26 @@
     ViewData["Title"] = "Kayıt Ol";
 }
 
+<style>
+    .auth-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #124e49, #23877b);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 16px;
+    }
+</style>
+
 <div class="container mt-5" style="max-width: 550px;">
     <div class="card shadow p-4">
-        <h2 class="text-center mb-4">Hesap Oluştur</h2>
+        <div class="auth-icon">🐾</div>
+        <h2 class="text-center mb-1">Hesap Oluştur</h2>
+        <p class="text-center text-muted mb-4">Evcil hayvanlarınızın sağlık geçmişini takip edin.</p>
 
         <form asp-controller="Account" asp-action="Register" method="post">
             @Html.AntiForgeryToken()

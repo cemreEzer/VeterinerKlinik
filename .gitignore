@@ -16,3 +16,6 @@
 
 # Hassas yerel ayarlar
 appsettings.Development.json
+
+# Kullanıcıların yüklediği fotoğraflar
+wwwroot/uploads/

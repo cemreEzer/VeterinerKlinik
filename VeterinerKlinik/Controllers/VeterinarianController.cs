@@ -1,10 +1,9 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinik.Data;
 using VeterinerKlinik.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 
 namespace VeterinerKlinik.Controllers
 {
@@ -15,8 +14,8 @@ namespace VeterinerKlinik.Controllers
         private readonly UserManager<IdentityUser> _userManager;
 
         public VeterinarianController(
-    ApplicationDbContext context,
-    UserManager<IdentityUser> userManager)
+            ApplicationDbContext context,
+            UserManager<IdentityUser> userManager)
         {
             _context = context;
             _userManager = userManager;
@@ -26,10 +25,14 @@ namespace VeterinerKlinik.Controllers
         {
             var veterinarians = _context.Veterinarians
                 .Include(v => v.Clinic)
+                .Include(v => v.Services)
+                .OrderBy(v => v.FirstName)
+                .ThenBy(v => v.LastName)
                 .ToList();
 
             return View(veterinarians);
         }
+
         [HttpGet]
         public IActionResult CreateAccount(int id)
         {
@@ -52,6 +55,7 @@ namespace VeterinerKlinik.Controllers
 
             return View(model);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateAccount(CreateVeterinarianAccountViewModel model)
@@ -88,45 +92,113 @@ namespace VeterinerKlinik.Controllers
                     veterinarian.UserId = user.Id;
                     _context.SaveChanges();
 
-                    TempData["Message"] = "Veteriner hesabı başarıyla oluşturuldu.";
+                    TempData["Success"] = "Veteriner hesabı başarıyla oluşturuldu.";
                     return RedirectToAction(nameof(Index));
                 }
 
                 await _userManager.DeleteAsync(user);
 
                 foreach (var error in roleResult.Errors)
-                    ModelState.AddModelError("", error.Description);
+                    ModelState.AddModelError(string.Empty, error.Description);
             }
             else
             {
                 foreach (var error in result.Errors)
-                    ModelState.AddModelError("", error.Description);
+                    ModelState.AddModelError(string.Empty, error.Description);
             }
 
             return View(model);
         }
+
         public IActionResult Create()
         {
-            ViewBag.Clinics = _context.Clinics.ToList();
+            PopulateFormLists();
             return View(new Veterinarian());
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(Veterinarian veterinarian, int[] serviceIds)
+        {
+            if (ModelState.IsValid)
+            {
+                AssignServices(veterinarian, serviceIds);
+
+                _context.Veterinarians.Add(veterinarian);
+                _context.SaveChanges();
+
+                TempData["Success"] = "Veteriner kaydı oluşturuldu.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            PopulateFormLists();
+            return View(veterinarian);
+        }
+
         public IActionResult Edit(int id)
         {
-            var veterinarian = _context.Veterinarians.Find(id);
+            var veterinarian = _context.Veterinarians
+                .Include(v => v.Services)
+                .FirstOrDefault(v => v.Id == id);
 
             if (veterinarian == null)
             {
                 return NotFound();
             }
 
-            ViewBag.Clinics = _context.Clinics.ToList();
-
+            PopulateFormLists();
             return View(veterinarian);
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(int id, Veterinarian veterinarian, int[] serviceIds)
+        {
+            if (id != veterinarian.Id)
+            {
+                return NotFound();
+            }
+
+            if (ModelState.IsValid)
+            {
+                var existingVeterinarian = _context.Veterinarians
+                    .Include(v => v.Services)
+                    .FirstOrDefault(v => v.Id == id);
+
+                if (existingVeterinarian == null)
+                {
+                    return NotFound();
+                }
+
+                existingVeterinarian.FirstName = veterinarian.FirstName;
+                existingVeterinarian.LastName = veterinarian.LastName;
+                existingVeterinarian.Specialization = veterinarian.Specialization;
+                existingVeterinarian.Phone = veterinarian.Phone;
+                existingVeterinarian.Email = veterinarian.Email;
+                existingVeterinarian.ClinicId = veterinarian.ClinicId;
+                existingVeterinarian.IsActive = veterinarian.IsActive;
+                existingVeterinarian.WorkStartTime = veterinarian.WorkStartTime;
+                existingVeterinarian.WorkEndTime = veterinarian.WorkEndTime;
+                existingVeterinarian.WorkingDays = veterinarian.WorkingDays;
+
+                existingVeterinarian.Services.Clear();
+                AssignServices(existingVeterinarian, serviceIds);
+
+                _context.SaveChanges();
+
+                TempData["Success"] = "Veteriner bilgileri güncellendi.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            PopulateFormLists();
+            return View(veterinarian);
+        }
+
         public IActionResult Delete(int id)
         {
             var veterinarian = _context.Veterinarians
                 .Include(v => v.Clinic)
+                .Include(v => v.Services)
                 .FirstOrDefault(v => v.Id == id);
 
             if (veterinarian == null)
@@ -148,65 +220,44 @@ namespace VeterinerKlinik.Controllers
                 return NotFound();
             }
 
-            _context.Veterinarians.Remove(veterinarian);
-            _context.SaveChanges();
+            try
+            {
+                _context.Veterinarians.Remove(veterinarian);
+                _context.SaveChanges();
+
+                TempData["Success"] = "Veteriner kaydı silindi.";
+            }
+            catch (DbUpdateException)
+            {
+                TempData["Error"] = "Bu veterinerin randevuları bulunduğu için silinemiyor. " +
+                                    "Bunun yerine veterineri pasif duruma alabilirsiniz.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
 
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, Veterinarian veterinarian)
+        private void PopulateFormLists()
         {
-            if (id != veterinarian.Id)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                var existingVeterinarian = _context.Veterinarians.Find(id);
-
-                if (existingVeterinarian == null)
-                {
-                    return NotFound();
-                }
-
-                existingVeterinarian.FirstName = veterinarian.FirstName;
-                existingVeterinarian.LastName = veterinarian.LastName;
-                existingVeterinarian.Specialization = veterinarian.Specialization;
-                existingVeterinarian.Phone = veterinarian.Phone;
-                existingVeterinarian.Email = veterinarian.Email;
-                existingVeterinarian.ClinicId = veterinarian.ClinicId;
-                existingVeterinarian.IsActive = veterinarian.IsActive;
-                existingVeterinarian.WorkStartTime = veterinarian.WorkStartTime;
-                existingVeterinarian.WorkEndTime = veterinarian.WorkEndTime;
-                existingVeterinarian.WorkingDays = veterinarian.WorkingDays;
-
-                _context.SaveChanges();
-
-                return RedirectToAction(nameof(Index));
-            }
-
-            ViewBag.Clinics = _context.Clinics.ToList();
-            return View(veterinarian);
+            ViewBag.Clinics = _context.Clinics.OrderBy(c => c.Name).ToList();
+            ViewBag.Services = _context.Services
+                .Where(s => s.IsActive)
+                .OrderBy(s => s.Name)
+                .ToList();
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Create(Veterinarian veterinarian)
+        private void AssignServices(Veterinarian veterinarian, int[]? serviceIds)
         {
-            if (ModelState.IsValid)
+            if (serviceIds == null || serviceIds.Length == 0)
+                return;
+
+            var services = _context.Services
+                .Where(s => serviceIds.Contains(s.Id))
+                .ToList();
+
+            foreach (var service in services)
             {
-                _context.Veterinarians.Add(veterinarian);
-                _context.SaveChanges();
-
-                return RedirectToAction(nameof(Index));
+                veterinarian.Services.Add(service);
             }
-
-            ViewBag.Clinics = _context.Clinics.ToList();
-            return View(veterinarian);
         }
     }
 }

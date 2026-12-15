@@ -79,7 +79,7 @@
             </div>
         </div>
 
-        <form asp-action="Edit" method="post">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
 
             <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
@@ -118,6 +118,22 @@
                            class="form-control" />
                     <span asp-validation-for="Weight" class="text-danger small"></span>
                 </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PhotoFile" class="form-label">Fotoğraf Değiştir (isteğe bağlı)</label>
+                <input asp-for="PhotoFile" type="file" accept="image/*" class="form-control" />
+                <span asp-validation-for="PhotoFile" class="text-danger small"></span>
+                <div class="form-text">JPG, PNG, GIF veya WEBP; en fazla 5 MB.</div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+                {
+                    <div class="mt-2">
+                        <img src="@Model.PhotoPath" alt="@Model.Name"
+                             class="rounded-3 border" style="max-height:120px;max-width:180px;object-fit:cover;" />
+                        <div class="small text-muted mt-1">Mevcut fotoğraf</div>
+                    </div>
+                }
             </div>
 
             <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4 mt-3">

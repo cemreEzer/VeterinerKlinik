@@ -4,20 +4,52 @@
     ViewData["Title"] = "Klinik Sil";
 }
 
-<h1>Klinik Sil</h1>
+<div class="container-fluid py-4 delete-page">
 
-<h4>Bu kliniği silmek istediğinizden emin misiniz?</h4>
+    <div class="delete-hero mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div style="font-size:44px;">🗑️</div>
+            <div>
+                <span class="text-white-50 fw-semibold">KLİNİK YÖNETİMİ</span>
+                <h2 class="fw-bold mb-1 mt-1">Klinik Kaydını Sil</h2>
+                <p class="mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+        </div>
+    </div>
 
-<div class="card p-3 mb-3">
-    <p><strong>Klinik Adı:</strong> @Model.Name</p>
-    <p><strong>Adres:</strong> @Model.Address</p>
-    <p><strong>Telefon:</strong> @Model.Phone</p>
-    <p><strong>Çalışma Saatleri:</strong> @Model.WorkingHours</p>
+    <div class="delete-card">
+
+        <div class="alert alert-warning border-0 rounded-3 mb-4">
+            <strong>@Model.Name</strong> kliniğini silmek istediğinizden emin misiniz?
+            Kliniğe bağlı veteriner veya hizmet kayıtları varsa silme işlemi engellenir.
+        </div>
+
+        <div class="mb-4">
+            <div class="delete-row">
+                <span class="delete-label">Klinik Adı</span>
+                <span class="delete-value">@Model.Name</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Adres</span>
+                <span class="delete-value">@Model.Address</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Telefon</span>
+                <span class="delete-value">@Model.Phone</span>
+            </div>
+            <div class="delete-row">
+                <span class="delete-label">Çalışma Saatleri</span>
+                <span class="delete-value">@Model.WorkingHours</span>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="d-flex flex-wrap justify-content-end gap-2 border-top pt-4">
+                <a asp-action="Index" class="btn btn-light border px-4">Vazgeç</a>
+                <button type="submit" class="btn btn-danger px-4">Evet, Sil</button>
+            </div>
+        </form>
+    </div>
 </div>
-
-<form asp-action="Delete" method="post">
-    <input type="hidden" asp-for="Id" />
-
-    <button type="submit" class="btn btn-danger">Evet, Sil</button>
-    <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
-</form>

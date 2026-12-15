@@ -1,20 +1,23 @@
-﻿
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Server;
 using VeterinerKlinik.Data;
-using VeterinerKlinik.Models;
 using VeterinerKlinik.Services;
 
 namespace VeterinerKlinik.McpTools
 {
+    /// <summary>
+    /// Yapay zekâ asistanlarının çağırabileceği MCP araçları.
+    /// Tüm iş kuralları AppointmentService üzerinden yürütülür; böylece MVC
+    /// sayfaları, REST API ve MCP aynı doğrulamaları paylaşır.
+    /// </summary>
     [McpServerToolType]
     public class AppointmentTools
     {
-        [McpServerTool]
+        [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
         [Description("Belirtilen veterinerin, hizmetin ve tarihin uygun randevu saatlerini listeler.")]
         [Authorize(Roles = "Admin,Veterinarian,Member")]
         public async Task<string> GetAvailableAppointmentTimes(
@@ -50,48 +53,26 @@ namespace VeterinerKlinik.McpTools
                 return "Hizmet bulunamadı veya aktif değil.";
             }
 
-            var availableTimes = new List<string>();
-
-            var startTime = veterinarian.WorkStartTime;
-            var endTime = veterinarian.WorkEndTime;
-
-            for (var time = startTime;
-                 time.Add(TimeSpan.FromMinutes(service.DurationMinutes)) <= endTime;
-                 time = time.Add(TimeSpan.FromMinutes(30)))
-            {
-                var appointment = new Appointment
-                {
-                    VeterinarianId = veterinarianId,
-                    ServiceId = serviceId,
-                    AppointmentDateTime = selectedDate.Date.Add(time),
-                    DurationMinutes = service.DurationMinutes,
-                    Status = "Bekliyor"
-                };
-
-                if (appointmentService.IsWithinWorkingHours(
-                        appointment, veterinarian) &&
-                    !appointmentService.HasAppointmentConflict(appointment))
-                {
-                    availableTimes.Add(time.ToString(@"hh\:mm"));
-                }
-            }
+            var availableTimes = await appointmentService
+                .GetAvailableTimesAsync(veterinarianId, serviceId, selectedDate);
 
             if (availableTimes.Count == 0)
             {
                 return "Seçilen tarihte uygun randevu saati bulunamadı.";
             }
 
-            return "Uygun randevu saatleri: " +
-                   string.Join(", ", availableTimes);
+            return $"{veterinarian.FirstName} {veterinarian.LastName} için " +
+                   $"{selectedDate:dd.MM.yyyy} tarihindeki uygun randevu saatleri: " +
+                   string.Join(", ", availableTimes.Select(t => t.ToString(@"hh\:mm")));
         }
 
-        [McpServerTool]
-        [Description("Hayvanın aşı geçmişini ve sonraki aşı tarihlerini listeler.")]
+        [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
+        [Description("Hayvanın aşı geçmişini ve sonraki aşı tarihlerini listeler. Kullanıcı yalnızca kendi hayvanlarını sorgulayabilir.")]
         [Authorize(Roles = "Admin,Member")]
         public async Task<string> GetVaccineSchedule(
             [Description("Aşı takvimi sorgulanacak hayvanın adı")] string petName,
             ClaimsPrincipal user,
-            ApplicationDbContext context)
+            AppointmentService appointmentService)
         {
             if (user.Identity?.IsAuthenticated != true)
             {
@@ -101,34 +82,22 @@ namespace VeterinerKlinik.McpTools
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var isAdmin = user.IsInRole("Admin");
 
-            var petQuery = context.Pets
-                .Where(p => p.Name == petName);
+            var schedule = await appointmentService
+                .GetVaccineScheduleByNameAsync(petName, userId, isAdmin);
 
-            if (!isAdmin)
-            {
-                petQuery = petQuery.Where(p => p.OwnerId == userId);
-            }
-
-            var pet = await petQuery.FirstOrDefaultAsync();
-
-            if (pet == null)
+            if (schedule == null)
             {
                 return "Hayvan bulunamadı veya bu hayvanı görüntüleme yetkiniz yok.";
             }
 
-            var vaccines = await context.VaccineRecords
-                .Where(v => v.PetId == pet.Id)
-                .OrderBy(v => v.ApplicationDate)
-                .ToListAsync();
-
-            if (vaccines.Count == 0)
+            if (schedule.Records.Count == 0)
             {
-                return pet.Name + " için kayıtlı aşı bulunamadı.";
+                return schedule.Pet.Name + " için kayıtlı aşı bulunamadı.";
             }
 
-            var result = pet.Name + " adlı hayvanın aşı kayıtları:\n";
+            var result = schedule.Pet.Name + " adlı hayvanın aşı kayıtları:\n";
 
-            foreach (var vaccine in vaccines)
+            foreach (var vaccine in schedule.Records)
             {
                 result += $"- Aşı: {vaccine.VaccineName}, " +
                           $"Uygulama tarihi: {vaccine.ApplicationDate:dd.MM.yyyy}, " +
@@ -139,8 +108,8 @@ namespace VeterinerKlinik.McpTools
             return result;
         }
 
-        [McpServerTool]
-        [Description("Üyenin hayvanı için yeni bir randevu talebi oluşturur. Randevu Bekliyor durumunda kaydedilir.")]
+        [McpServerTool(Name = "randevu_olustur", Destructive = false, Idempotent = false)]
+        [Description("Üyenin hayvanı için yeni bir randevu talebi oluşturur. Randevu 'Bekliyor' durumunda kaydedilir. Çakışma varsa nedenini açıklar.")]
         [Authorize(Roles = "Admin,Member")]
         public async Task<string> CreateAppointment(
             [Description("Hayvanın kimlik numarası")] int petId,
@@ -148,45 +117,11 @@ namespace VeterinerKlinik.McpTools
             [Description("Hizmetin kimlik numarası")] int serviceId,
             [Description("Randevu tarihi ve saati (yyyy-MM-dd HH:mm)")] string appointmentDateTime,
             ClaimsPrincipal user,
-            ApplicationDbContext context,
             AppointmentService appointmentService)
         {
             if (user.Identity?.IsAuthenticated != true)
             {
                 return "Randevu oluşturmak için giriş yapmalısınız.";
-            }
-
-            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-            var isAdmin = user.IsInRole("Admin");
-
-            var petQuery = context.Pets.Where(p => p.Id == petId);
-
-            if (!isAdmin)
-            {
-                petQuery = petQuery.Where(p => p.OwnerId == userId);
-            }
-
-            var pet = await petQuery.FirstOrDefaultAsync();
-
-            if (pet == null)
-            {
-                return "Hayvan bulunamadı veya bu hayvan için randevu oluşturma yetkiniz yok.";
-            }
-
-            var veterinarian = await context.Veterinarians
-                .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
-
-            if (veterinarian == null)
-            {
-                return "Veteriner bulunamadı veya aktif değil.";
-            }
-
-            var service = await context.Services
-                .FirstOrDefaultAsync(s => s.Id == serviceId && s.IsActive);
-
-            if (service == null)
-            {
-                return "Hizmet bulunamadı veya aktif değil.";
             }
 
             if (!DateTime.TryParseExact(
@@ -199,38 +134,45 @@ namespace VeterinerKlinik.McpTools
                 return "Geçersiz tarih veya saat. Örnek: 2026-12-15 10:30";
             }
 
-            if (selectedDateTime <= DateTime.Now)
-            {
-                return "Geçmiş bir tarih veya saat için randevu oluşturulamaz.";
-            }
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isAdmin = user.IsInRole("Admin");
 
-            var appointment = new Appointment
-            {
-                PetId = petId,
-                VeterinarianId = veterinarianId,
-                ServiceId = serviceId,
-                AppointmentDateTime = selectedDateTime,
-                DurationMinutes = service.DurationMinutes,
-                Price = service.Price,
-                Status = "Bekliyor"
-            };
+            var result = await appointmentService.CreateAppointmentAsync(
+                petId,
+                veterinarianId,
+                serviceId,
+                selectedDateTime,
+                userId,
+                isAdmin);
 
-            if (!appointmentService.IsWithinWorkingHours(appointment, veterinarian))
-            {
-                return "Seçilen tarih veya saat veterinerin çalışma saatlerine uygun değil.";
-            }
-
-            if (appointmentService.HasAppointmentConflict(appointment))
-            {
-                return "Seçilen saatte veterinerin başka bir randevusu var. Lütfen başka bir saat seçiniz.";
-            }
-
-            context.Appointments.Add(appointment);
-            await context.SaveChangesAsync();
-
-            return $"Randevu talebiniz oluşturuldu. Randevu numarası: {appointment.Id}. Durum: Bekliyor.";
+            return result.Message;
         }
 
+        [McpServerTool(Name = "veteriner_listesi", ReadOnly = true)]
+        [Description("Aktif veteriner hekimleri uzmanlık alanlarıyla birlikte listeler.")]
+        [Authorize(Roles = "Admin,Veterinarian,Member")]
+        public async Task<string> ListVeterinarians(ApplicationDbContext context)
+        {
+            var veterinarians = await context.Veterinarians
+                .Where(v => v.IsActive)
+                .OrderBy(v => v.FirstName)
+                .Select(v => new
+                {
+                    v.Id,
+                    Name = v.FirstName + " " + v.LastName,
+                    v.Specialization
+                })
+                .ToListAsync();
 
+            if (veterinarians.Count == 0)
+            {
+                return "Aktif veteriner bulunmuyor.";
+            }
+
+            return string.Join(
+                "\n",
+                veterinarians.Select(v =>
+                    $"#{v.Id} - {v.Name} ({v.Specialization})"));
+        }
     }
 }

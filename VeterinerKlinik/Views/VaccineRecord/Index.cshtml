@@ -170,9 +170,12 @@
                    class="form-control"
                    placeholder="Hayvan veya aşı adıyla ara..." />
 
-            <a asp-action="Create" class="btn btn-primary text-nowrap">
-                + Aşı Kaydı Ekle
-            </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Create" class="btn btn-primary text-nowrap">
+                    + Aşı Kaydı Ekle
+                </a>
+            }
         </div>
     </div>
 
@@ -243,19 +246,26 @@
                             </td>
 
                             <td>
-                                <div class="d-flex gap-2">
-                                    <a asp-action="Edit"
-                                       asp-route-id="@vaccine.Id"
-                                       class="btn btn-outline-primary btn-sm vaccine-action">
-                                        Düzenle
-                                    </a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <div class="d-flex gap-2">
+                                        <a asp-action="Edit"
+                                           asp-route-id="@vaccine.Id"
+                                           class="btn btn-outline-primary btn-sm vaccine-action">
+                                            Düzenle
+                                        </a>
 
-                                    <a asp-action="Delete"
-                                       asp-route-id="@vaccine.Id"
-                                       class="btn btn-outline-danger btn-sm vaccine-action">
-                                        Sil
-                                    </a>
-                                </div>
+                                        <a asp-action="Delete"
+                                           asp-route-id="@vaccine.Id"
+                                           class="btn btn-outline-danger btn-sm vaccine-action">
+                                            Sil
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
                             </td>
                         </tr>
                     }

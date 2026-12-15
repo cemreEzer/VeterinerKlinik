@@ -4,9 +4,26 @@
     ViewData["Title"] = "Giriş Yap";
 }
 
+<style>
+    .auth-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #124e49, #23877b);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 16px;
+    }
+</style>
+
 <div class="container mt-5" style="max-width: 500px;">
     <div class="card shadow p-4">
-        <h2 class="text-center mb-4">Giriş Yap</h2>
+        <div class="auth-icon">🔑</div>
+        <h2 class="text-center mb-1">Giriş Yap</h2>
+        <p class="text-center text-muted mb-4">Veteriner kliniği yönetim sistemine hoş geldiniz.</p>
 
         <form asp-controller="Account" asp-action="Login" method="post">
             @Html.AntiForgeryToken()
