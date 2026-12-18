@@ -150,7 +150,8 @@ namespace VeterinerKlinik.Controllers
             if (ModelState.IsValid && service != null)
             {
                 var veterinarian = _context.Veterinarians
-                    .FirstOrDefault(v => v.Id == appointment.VeterinarianId);
+    .Include(v => v.Clinic)
+    .FirstOrDefault(v => v.Id == appointment.VeterinarianId);
 
                 if (veterinarian == null)
                 {
@@ -167,6 +168,14 @@ namespace VeterinerKlinik.Controllers
                 else if (!_appointmentService.IsWithinWorkingHours(appointment, veterinarian))
                 {
                     ModelState.AddModelError(string.Empty, "Randevu, veterinerin çalışma günü veya saatleri dışındadır.");
+                }
+                else if (veterinarian.Clinic == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Veterinerin bağlı olduğu klinik bulunamadı.");
+                }
+                else if (!_appointmentService.IsWithinClinicWorkingHours(appointment, veterinarian.Clinic))
+                {
+                    ModelState.AddModelError(string.Empty, "Randevu, kliniğin çalışma günü veya saatleri dışındadır.");
                 }
                 else if (_appointmentService.HasAppointmentConflict(appointment))
                 {

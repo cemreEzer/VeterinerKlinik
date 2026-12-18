@@ -47,7 +47,12 @@ namespace VeterinerKlinik.Services
                 return AuthenticateResult.NoResult();
             }
 
-            var email = Request.Headers[UserEmailHeader].ToString();
+            var email = _configuration["Mcp:UserEmail"];
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return AuthenticateResult.Fail("MCP kullanıcı e-postası yapılandırılmamış.");
+            }
 
             if (string.IsNullOrWhiteSpace(email))
             {

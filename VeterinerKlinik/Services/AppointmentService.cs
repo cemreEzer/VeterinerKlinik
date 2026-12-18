@@ -54,6 +54,27 @@ namespace VeterinerKlinik.Services
             return startTime >= veterinarian.WorkStartTime &&
                    endTime <= veterinarian.WorkEndTime;
         }
+        public bool IsWithinClinicWorkingHours(
+    Appointment appointment,
+    Clinic clinic)
+        {
+            var dayOfWeek = (int)appointment.AppointmentDateTime.DayOfWeek;
+            var dayNumber = dayOfWeek == 0 ? 7 : dayOfWeek;
+
+            var workingDays = clinic.WorkingDays
+                .Split(',', StringSplitOptions.RemoveEmptyEntries |
+                             StringSplitOptions.TrimEntries);
+
+            if (!workingDays.Contains(dayNumber.ToString()))
+                return false;
+
+            var startTime = appointment.AppointmentDateTime.TimeOfDay;
+            var endTime = startTime.Add(
+                TimeSpan.FromMinutes(appointment.DurationMinutes));
+
+            return startTime >= clinic.WorkStartTime &&
+                   endTime <= clinic.WorkEndTime;
+        }
 
         /// <summary>
         /// Veterinerin ilgili hizmeti verip vermediğini döndürür.
@@ -77,7 +98,8 @@ namespace VeterinerKlinik.Services
             var result = new List<TimeSpan>();
 
             var veterinarian = await _context.Veterinarians
-                .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
+     .Include(v => v.Clinic)
+     .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
 
             var service = await _context.Services
                 .FirstOrDefaultAsync(s => s.Id == serviceId && s.IsActive);
@@ -111,8 +133,10 @@ namespace VeterinerKlinik.Services
                 if (appointment.AppointmentDateTime <= DateTime.Now)
                     continue;
 
-                if (IsWithinWorkingHours(appointment, veterinarian) &&
-                    !HasAppointmentConflict(appointment))
+                if (veterinarian.Clinic != null &&
+    IsWithinWorkingHours(appointment, veterinarian) &&
+    IsWithinClinicWorkingHours(appointment, veterinarian.Clinic) &&
+    !HasAppointmentConflict(appointment))
                 {
                     result.Add(time);
                 }
@@ -192,7 +216,8 @@ namespace VeterinerKlinik.Services
             }
 
             var veterinarian = await _context.Veterinarians
-                .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
+     .Include(v => v.Clinic)
+     .FirstOrDefaultAsync(v => v.Id == veterinarianId && v.IsActive);
 
             if (veterinarian == null)
             {
@@ -234,6 +259,17 @@ namespace VeterinerKlinik.Services
             {
                 return AppointmentResult.Fail(
                     "Randevu, veterinerin çalışma günü veya saatleri dışındadır.");
+            }
+            if (veterinarian.Clinic == null)
+            {
+                return AppointmentResult.Fail(
+                    "Veterinerin bağlı olduğu klinik bulunamadı.");
+            }
+
+            if (!IsWithinClinicWorkingHours(appointment, veterinarian.Clinic))
+            {
+                return AppointmentResult.Fail(
+                    "Randevu, kliniğin çalışma günü veya saatleri dışındadır.");
             }
 
             if (HasAppointmentConflict(appointment))
