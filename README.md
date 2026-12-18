@@ -5,6 +5,7 @@
 * **Proje Başlığı:** Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 * **Ad Soyad:** Cemre Ezer
 * **Öğrenci Numarası:** B241200016
+* **Ders Grubu:** 1. Öğretim A Grubu
 * **GitHub Deposu:** https://github.com/cemreEzer/VeterinerKlinik
 
 ---
